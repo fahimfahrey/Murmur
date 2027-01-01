@@ -4,6 +4,8 @@ Offline voice typing for Mac, Windows, Linux and Android. Speak, and Murmur type
 
 These are preview builds for testing, not a production release. See [INSTALL.md](INSTALL.md) for full details and [TESTING.md](TESTING.md) for test coverage.
 
+<img src="assets/murmur-launch-poster.jpg" alt="Murmur poster: Speak. It types." width="260">
+
 ## Download
 
 Get the latest files from [Releases](https://github.com/fahimfahrey/Murmur/releases/latest):
@@ -43,6 +45,8 @@ Check each file against `SHA256SUMS.txt` before you install.
 3. Choose English or বাংলা on the setup screen. The keyboard keeps this choice.
 4. Pick Murmur in the keyboard picker. Tap **Speak**, then **Stop**, or hold **Speak** to record. Use the keys for **Backspace**, **Space**, **Delete word**, **Delete sentence**, punctuation (including দাড়ি `।`) and numbers.
 5. To uninstall, switch to your original keyboard and remove Murmur.
+
+<img src="assets/murmur-android-keyboard.jpg" alt="Murmur keyboard on Android with Speak, Backspace, Delete word, Delete sentence, punctuation and number keys" width="240">
 
 ## Permissions
 
@@ -135,6 +139,8 @@ Run `cargo test --locked --offline` after a desktop build. Rebuilding on macOS m
 3. সেটআপ স্ক্রিনে ইংরেজি বা বাংলা বাছুন। কিবোর্ড এই বাছাই মনে রাখে।
 4. কিবোর্ড পিকার থেকে মর্মর বাছুন। **Speak** চাপুন, তারপর **Stop**, অথবা **Speak** চেপে ধরে কথা বলুন। **Backspace**, **Space**, **Delete word**, **Delete sentence**, যতিচিহ্ন (দাড়ি `।` সহ) ও সংখ্যার কী আছে।
 5. আনইনস্টল করতে আগের কিবোর্ডে ফিরে গিয়ে মর্মর মুছে ফেলুন।
+
+<img src="assets/murmur-android-keyboard.jpg" alt="অ্যান্ড্রয়েডে মর্মর কিবোর্ড" width="240">
 
 ## অনুমতি
 
