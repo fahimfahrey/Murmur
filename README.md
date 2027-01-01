@@ -1,38 +1,164 @@
 # Murmur
 
-Offline dictation with TinyASR. Adapted from Bolo at 0b47580 by Ferdous Mikdad under the MIT license. The Mac app is joined by native Windows, Linux IBus and Android keyboard previews and an iPhone companion app project.
+Offline voice typing for Mac, Windows, Linux and Android. Speak, and Murmur types in English or Bengali (বাংলা). Audio stays on your device. Adapted from an MIT-licensed project; see [LICENSE](LICENSE) and [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
 
-See [installation and builds](INSTALL.md) and [test coverage](TESTING.md). The platform previews are not a production release.
+These are preview builds for testing, not a production release. See [INSTALL.md](INSTALL.md) for full details and [TESTING.md](TESTING.md) for test coverage.
 
-## Platform differences
+## Download
 
-Windows shares the desktop settings and streams stable words. Android previews speech on its keyboard. Linux previews through IBus in editors that support preedit. Android and Linux insert once at the end, use a manual language switch and retain no transcript history. Use normal editable fields. Password fields, protected windows and apps that disable third-party keyboards are outside the supported workflow.
+Get the latest files from [Releases](https://github.com/fahimfahrey/Murmur/releases/latest):
 
-## First use on macOS
+| Platform | File | Needs |
+|---|---|---|
+| Mac (Apple silicon) | `Murmur-arm64-full.zip` | macOS 13 or later |
+| Windows (x64) | `Murmur-Setup.exe` | Windows 10 or later, WebView2 |
+| Linux (amd64 / arm64) | `murmur-amd64.deb` / `murmur-arm64.deb` | Debian/Ubuntu with IBus |
+| Android (ARM64) | `Murmur-preview.apk` | Android 8 or later |
 
-1. Open the new Murmur.app extracted from the matching preview archive after quitting any other instance.
-2. Pick English or Bengali and allow Microphone access. Test your voice using a quiet sentence. The test transcript appears in the current session.
-3. For typing in another app, enable Murmur under System Settings → Privacy & Security → Accessibility. Reopen Murmur if macOS requests it. No permission is shared with Bolo.
-4. Click a text field in TextEdit. Hold Right Option, wait for the listening indicator, speak and release. Keep focus in the field until typing finishes. Escape cancels the current recording.
+Check each file against `SHA256SUMS.txt` before you install.
 
-Use Setup to repeat these steps. Switch to Option + Space if your keyboard lacks a right Option key. Settings also supports press-to-toggle. A shortcut conflict requires choosing a different key. For quiet audio, select the intended microphone and check the input level under System Settings → Sound → Input. The gain control can raise room noise.
+## Install and start
 
-Fresh Mac and Windows installs save dictation locally by default. Switch off **Settings → Save dictation history** to exclude new speech from history in Murmur and other apps. Existing settings and notes are preserved. Manually saved notes, profile settings and history use unencrypted local files under ~/Library/Application Support/Murmur. Audio processing stays on the device. Installed models are reused and missing files are read from the bundle. Use a full archive for both languages and automatic detection.
+**Mac**
+1. Quit any open Murmur. Unzip the archive and open `Murmur.app`.
+2. Pick English or বাংলা. Allow **Microphone**.
+3. To type in other apps, allow Murmur in **System Settings → Privacy & Security → Accessibility**, then reopen the app.
+4. Click a normal text field, hold **Right Option**, speak, and release. Press **Escape** to cancel. No right Option key? Use **Option + Space** in Setup.
 
-## Voice & text
+**Windows**
+1. Run `Murmur-Setup.exe`. The installer is unsigned, so check the hash first.
+2. On first launch, allow **Microphone** for desktop apps. Pick English or বাংলা.
+3. Click a text field, hold **Right Ctrl**, speak, and release.
+4. Uninstall from **Installed apps**.
 
-Open Settings → Voice & text. Use Dictation for literal speech. Hybrid accepts a separate complete phrase such as “command new line” or “কমান্ড নতুন লাইন”. Pause between phrases. Command mode discards ordinary speech. Only completed TinyASR segments trigger commands. Raw preserves recognizer output. Smart and Developer enable local processing. Desktop only.
+**Linux**
+1. Open the `.deb` file in your package installer. It needs IBus and `arecord`.
+2. Sign out and back in, or run `ibus restart`. Add **Murmur Voice** under Bengali in **Settings → Keyboard → Input Sources**.
+3. Hold **F8** to speak. Release to insert. Press **F9** to change language. Press **Escape** to cancel.
+4. Remove the `murmur-ibus` package to uninstall.
 
-To customize, expand Dictionary, custom commands & timing. Save validates the JSON and applies it from the next session. Copy JSON exports this section. Paste a complete section to import. Example entry inside the commands array
+**Android**
+1. Copy `Murmur-preview.apk` to an ARM64 phone and open it. Allow your file manager to install unknown apps if asked. Revoke that permission after testing.
+2. Open Murmur and follow the three steps: **Allow the microphone**, **Enable the keyboard**, **Try dictation**.
+3. Choose English or বাংলা on the setup screen. The keyboard keeps this choice.
+4. Pick Murmur in the keyboard picker. Tap **Speak**, then **Stop**, or hold **Speak** to record. Use the keys for **Backspace**, **Space**, **Delete word**, **Delete sentence**, punctuation (including দাড়ি `।`) and numbers.
+5. To uninstall, switch to your original keyboard and remove Murmur.
+
+## Permissions
+
+Murmur asks only for what it needs. You can turn each one off at any time.
+
+| Permission | Why it is needed | When |
+|---|---|---|
+| **Microphone** | Records your voice to make text. Audio is processed on the device and is not sent anywhere. | First test and every dictation |
+| **Accessibility** (Mac) | Types the text into the field you focus, in other apps. | Only for typing outside Murmur |
+| **Third-party keyboard** (Android) | Shows the Murmur keyboard in other apps. | Only if you set Murmur as your keyboard |
+| **Install unknown apps** (Android) | Lets your file manager install the APK. | Only during install; turn it off after |
+
+Notes:
+- Murmur does not use your network to send audio or text.
+- Password fields, protected windows and apps that block third-party keyboards do not work by design.
+- Dictation history is saved locally by default on Mac and Windows. Turn it off in **Settings → Save dictation history**. Existing notes stay. History files are not encrypted.
+- On Android and Linux, Murmur keeps no transcript history.
+- Escape cancels recording. It cannot undo text already typed.
+
+## Voice and text (Mac and Windows)
+
+Open **Settings → Voice & text**.
+- **Dictation**: types your words as spoken.
+- **Hybrid**: accepts commands such as “command new line” or “কমান্ড নতুন লাইন”. Pause between phrases.
+- **Command**: uses commands only and ignores normal speech.
+- **Raw**: keeps the raw recognizer output.
+- **Dictionary, commands and timing**: edit as JSON. Save validates and applies it next session.
+
+Example command entry:
 
 ```json
 {"name":"Closing","aliases":["my closing"],"action":"text","value":"Regards","enabled":true,"confirm":false}
 ```
 
-Text shortcuts insert literals. Builtin aliases use IDs shown in the command list. A URL must use HTTPS and an app must use a bundle identifier. Confirm sensitive actions in the same session within eight seconds using “command confirm” in Hybrid. Only confirmed Mac launches are supported. Avoid voice control around untrusted audio. See [verification and limits](REPORT.md).
+Commands can insert text, open an HTTPS URL, launch a Mac app by bundle ID, or run a shortcut. Confirm sensitive actions within eight seconds using “command confirm”.
 
-## Build
+## Build from source
 
-Run `sh installer/mac/build.sh` on a Mac with Rust and Xcode command line tools. This checks the bundled model hashes, prepares test fixtures, builds Murmur.app, and signs it locally. Rebuilding may require granting macOS permissions again. Run `cargo test --locked --offline` after building. See LICENSE and THIRD-PARTY-NOTICES.md for credits.
+- **Mac**: run `sh installer/mac/build.sh` with Rust and Xcode command line tools.
+- **Windows**: run `sh installer/windows/build.sh` with Rust, the `x86_64-pc-windows-gnu` target, MinGW-w64, NSIS and shasum.
+- **Linux**: run `sh native/linux/package.sh` with Rust 2024 and `dpkg-deb`.
+- **Android**: set `ANDROID_HOME`, `JAVA_HOME` (JDK 17) and run `sh native/android/build.sh`. Needs SDK 36, build-tools 36.0.0 and NDK 27.2.12479018.
 
-Mac insertion requires an accessible, nonsecure field with an empty selection. The app checks focus and UTF-16 cursor position before each AXSelectedText update. Unsupported editors may require copying the text manually. Escape cannot undo text already inserted.
+Run `cargo test --locked --offline` after a desktop build. Rebuilding on macOS may ask for permissions again.
+
+---
+
+# মর্মর (বাংলা)
+
+ম্যাক, উইন্ডোজ, লিনাক্স ও অ্যান্ড্রয়েডে অফলাইনে ভয়েস টাইপিং। কথা বলুন, মর্মর ইংরেজি বা বাংলায় লিখবে। আপনার কথা ফোন বা কম্পিউটারেই থাকে, কোথাও পাঠানো হয় না।
+
+এগুলো পরীক্ষার সংস্করণ, চূড়ান্ত রিলিজ নয়। বিস্তারিত [INSTALL.md](INSTALL.md)-এ আছে।
+
+## ডাউনলোড
+
+সর্বশেষ ফাইল [Releases](https://github.com/fahimfahrey/Murmur/releases/latest) পাতা থেকে নিন।
+
+| প্ল্যাটফর্ম | ফাইল | প্রয়োজন |
+|---|---|---|
+| ম্যাক (Apple silicon) | `Murmur-arm64-full.zip` | macOS 13 বা নতুন |
+| উইন্ডোজ (x64) | `Murmur-Setup.exe` | Windows 10 বা নতুন, WebView2 |
+| লিনাক্স (amd64 / arm64) | `murmur-amd64.deb` / `murmur-arm64.deb` | IBus সহ Debian/Ubuntu |
+| অ্যান্ড্রয়েড (ARM64) | `Murmur-preview.apk` | Android 8 বা নতুন |
+
+ইনস্টলের আগে ফাইলের হ্যাশ `SHA256SUMS.txt`-এর সাথে মিলিয়ে নিন।
+
+## ইনস্টল ও ব্যবহার
+
+**ম্যাক**
+1. খোলা মর্মর বন্ধ করুন। জিপ খুলে `Murmur.app` চালু করুন।
+2. ইংরেজি বা বাংলা বাছুন। **মাইক্রোফোন** অনুমতি দিন।
+3. অন্য অ্যাপে টাইপ করতে **System Settings → Privacy & Security → Accessibility**-তে মর্মরকে অনুমতি দিন, তারপর অ্যাপ আবার খুলুন।
+4. একটি সাধারণ লেখার ঘরে ক্লিক করুন, **Right Option** চেপে ধরে কথা বলুন, তারপর ছেড়ে দিন। বাতিল করতে **Escape**।
+
+**উইন্ডোজ**
+1. `Murmur-Setup.exe` চালান। ইনস্টলার সই করা নয়, তাই আগে হ্যাশ মিলিয়ে নিন।
+2. প্রথমবার খুললে ডেস্কটপ অ্যাপের জন্য **মাইক্রোফোন** অনুমতি দিন। ইংরেজি বা বাংলা বাছুন।
+3. লেখার ঘরে ক্লিক করুন, **Right Ctrl** চেপে ধরে কথা বলুন, তারপর ছেড়ে দিন।
+4. **Installed apps** থেকে আনইনস্টল করুন।
+
+**লিনাক্স**
+1. `.deb` ফাইল প্যাকেজ ইনস্টলারে খুলুন। IBus ও `arecord` লাগবে।
+2. লগ আউট করে আবার ঢুকুন, বা `ibus restart` চালান। **Settings → Keyboard → Input Sources**-এ বাংলার নিচে **Murmur Voice** যোগ করুন।
+3. কথা বলতে **F8** চেপে ধরুন, ছেড়ে দিলে লেখা বসবে। ভাষা বদলাতে **F9**, বাতিল করতে **Escape**।
+4. `murmur-ibus` প্যাকেজ মুছে আনইনস্টল করুন।
+
+**অ্যান্ড্রয়েড**
+1. `Murmur-preview.apk` ফোনে নিয়ে খুলুন। দরকার হলে ফাইল ম্যানেজারকে অ্যাপ ইনস্টলের অনুমতি দিন। পরে সেই অনুমতি বন্ধ করুন।
+2. মর্মর খুলে তিনটি ধাপ শেষ করুন: **মাইক্রোফোন অনুমতি**, **কিবোর্ড চালু**, **ডিকটেশন পরীক্ষা**।
+3. সেটআপ স্ক্রিনে ইংরেজি বা বাংলা বাছুন। কিবোর্ড এই বাছাই মনে রাখে।
+4. কিবোর্ড পিকার থেকে মর্মর বাছুন। **Speak** চাপুন, তারপর **Stop**, অথবা **Speak** চেপে ধরে কথা বলুন। **Backspace**, **Space**, **Delete word**, **Delete sentence**, যতিচিহ্ন (দাড়ি `।` সহ) ও সংখ্যার কী আছে।
+5. আনইনস্টল করতে আগের কিবোর্ডে ফিরে গিয়ে মর্মর মুছে ফেলুন।
+
+## অনুমতি
+
+মর্মর শুধু দরকারি অনুমতি চায়। যেকোনো সময় বন্ধ করতে পারেন।
+
+| অনুমতি | কেন লাগে | কখন |
+|---|---|---|
+| **মাইক্রোফোন** | আপনার কথা রেকর্ড করে লেখায় বদলায়। কথা ডিভাইসেই থাকে। | প্রথম পরীক্ষা ও প্রতিবার লেখার সময় |
+| **Accessibility** (ম্যাক) | অন্য অ্যাপের লেখার ঘরে লেখা বসায়। | শুধু মর্মরের বাইরে লিখতে |
+| **থার্ড-পার্টি কিবোর্ড** (অ্যান্ড্রয়েড) | অন্য অ্যাপে মর্মর কিবোর্ড দেখায়। | মর্মরকে কিবোর্ড করলে |
+| **অজানা অ্যাপ ইনস্টল** (অ্যান্ড্রয়েড) | ফাইল ম্যানেজার দিয়ে APK ইনস্টল করতে। | শুধু ইনস্টলের সময় |
+
+মনে রাখুন:
+- মর্মর কথা বা লেখা ইন্টারনেটে পাঠায় না।
+- পাসওয়ার্ডের ঘর, সুরক্ষিত উইন্ডো এবং থার্ড-পার্টি কিবোর্ড বন্ধ করা অ্যাপে কাজ করে না।
+- ম্যাক ও উইন্ডোজে ডিকটেশন ইতিহাস ডিফল্টে সেভ হয়। **Settings → Save dictation history** বন্ধ করুন। এই ফাইল এনক্রিপ্ট করা নয়।
+- অ্যান্ড্রয়েড ও লিনাক্সে ইতিহাস সেভ হয় না।
+- **Escape** শুধু রেকর্ডিং বাতিল করে। আগে বসে যাওয়া লেখা মুছে না।
+
+## সোর্স থেকে বানানো
+
+- **ম্যাক**: `sh installer/mac/build.sh`
+- **উইন্ডোজ**: `sh installer/windows/build.sh`
+- **লিনাক্স**: `sh native/linux/package.sh`
+- **অ্যান্ড্রয়েড**: `ANDROID_HOME` ও `JAVA_HOME` (JDK 17) ঠিক করে `sh native/android/build.sh` চালান।
+
+ডেস্কটপ বিল্ডের পরে `cargo test --locked --offline` চালান।
