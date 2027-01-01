@@ -1,0 +1,10 @@
+<component>
+<name>org.freedesktop.IBus.Murmur</name>
+<description>Murmur offline dictation</description>
+<exec>/usr/bin/python3 /opt/murmur/engine.py --ibus</exec>
+<version>0.5.3</version><license>MIT</license><author>Murmur</author>
+<engines><engine><name>murmur</name><longname>Murmur Voice</longname>
+<language>bn</language><license>MIT</license><author>Murmur</author>
+<icon>/opt/murmur/icon.png</icon><layout>default</layout><description>Hold F8 to speak and release to insert. F9 switches English or Bengali. Escape cancels.</description>
+</engine></engines>
+</component>

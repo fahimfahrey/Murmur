@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="canvas">#F3F7F4</color>
+    <color name="surface">#FFFFFF</color>
+    <color name="ink">#122E29</color>
+    <color name="soft">#506A62</color>
+    <color name="faint">#526E67</color>
+    <color name="line">#D8E5DF</color>
+    <color name="jade">#1B7A69</color>
+    <color name="jade_deep">#0A352F</color>
+    <color name="jade_soft">#E1F1EA</color>
+    <color name="mint">#B9F77D</color>
+    <color name="apricot">#FFB67C</color>
+    <color name="ok">#1C7A55</color>
+    <color name="ok_bg">#DFF3E7</color>
+    <color name="key_bg">#1B4A42</color>
+    <color name="key_ink">#E7F6EF</color>
+    <color name="panel_top">#14473F</color>
+    <color name="panel_bottom">#0A2B26</color>
+</resources>

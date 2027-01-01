@@ -1,0 +1,11 @@
+Package: murmur-ibus
+Version: 0.5.3
+Architecture: arm64
+Maintainer: Murmur <murmur@localhost>
+Depends: python3, python3-gi, ibus, gir1.2-ibus-1.0, alsa-utils, libgcc-s1, libc6 (>= 2.31)
+Recommends: ibus-gtk3, ibus-gtk4, accountsservice
+Section: utils
+Priority: optional
+Description: Offline Bengali and English speech input for IBus
+ Hold F8 to speak and release to insert. Press F9 to switch language.
+ Audio is held in memory only and never leaves the computer.

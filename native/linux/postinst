@@ -1,0 +1,15 @@
+#!/bin/sh
+set -e
+if [ "$1" = "configure" ]; then
+    if command -v ibus >/dev/null 2>&1; then
+        ibus write-cache >/dev/null 2>&1 || true
+    fi
+    cat <<'TEXT'
+Murmur Voice is installed. Three small steps to use it:
+  1. Sign out and back in (or run: ibus restart).
+  2. Open Settings, Keyboard, Input Sources, add Bengali, Murmur Voice.
+  3. In any text field, hold F8 while speaking and release.
+     Press F9 to switch English and Bengali. Press Escape to cancel.
+TEXT
+fi
+exit 0

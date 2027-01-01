@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+<defs><linearGradient id="jade" x1="0%" y1="0%" x2="70%" y2="100%"><stop stop-color="#208875"/><stop offset="1" stop-color="#062e34"/></linearGradient><linearGradient id="mint" x1="0%" y1="0%" x2="100%" y2="80%"><stop stop-color="#f0ffd4"/><stop offset="1" stop-color="#b3fa76"/></linearGradient></defs>
+<path fill="url(#jade)" d="M512 82 C677 82 781 72 865 156 C951 242 942 344 942 512 C942 680 951 782 865 868 C781 952 677 942 512 942 C347 942 243 952 159 868 C73 782 82 680 82 512 C82 344 73 242 159 156 C243 72 347 82 512 82Z"/>
+<path fill="none" stroke="url(#mint)" stroke-width="88" stroke-linecap="round" stroke-linejoin="round" d="M211 559 C282 559 279 329 355 329 C440 329 391 669 478 669 C562 669 534 329 615 329 C686 329 672 559 755 559"/>
+<circle cx="755" cy="703" r="49" fill="#ffba82"/>
+</svg>

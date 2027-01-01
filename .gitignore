@@ -1,0 +1,11 @@
+/target
+/vendor
+.DS_Store
+/Murmur.app
+/native/core/target/
+/native/ios/**/xcuserdata/
+**/__pycache__/
+*.jks
+*.keystore
+*.apk
+*.idsig

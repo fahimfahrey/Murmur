@@ -1,0 +1,94 @@
+Crate	Version	SPDX metadata	Build targets
+adler2	2.0.1	0BSD OR MIT OR Apache-2.0	aarch64-apple-darwin,x86_64-apple-darwin,x86_64-pc-windows-gnu
+bitflags	2.13.3	MIT OR Apache-2.0	aarch64-apple-darwin,x86_64-apple-darwin
+block-buffer	0.12.3	MIT OR Apache-2.0	aarch64-apple-darwin,x86_64-apple-darwin,x86_64-pc-windows-gnu
+block2	0.6.2	MIT	aarch64-apple-darwin,x86_64-apple-darwin
+bytes	1.12.2	MIT	x86_64-pc-windows-gnu
+cfg-if	1.0.5	MIT OR Apache-2.0	aarch64-apple-darwin,x86_64-apple-darwin,x86_64-pc-windows-gnu
+const-oid	0.10.3	Apache-2.0 OR MIT	aarch64-apple-darwin,x86_64-apple-darwin,x86_64-pc-windows-gnu
+cookie	0.18.4	MIT OR Apache-2.0	x86_64-pc-windows-gnu
+coreaudio-rs	0.14.2	MIT/Apache-2.0	aarch64-apple-darwin,x86_64-apple-darwin
+cpal	0.18.2	Apache-2.0	aarch64-apple-darwin,x86_64-apple-darwin,x86_64-pc-windows-gnu
+cpufeatures	0.3.2	MIT OR Apache-2.0	aarch64-apple-darwin,x86_64-apple-darwin,x86_64-pc-windows-gnu
+crc32fast	1.5.6	MIT OR Apache-2.0	aarch64-apple-darwin,x86_64-apple-darwin,x86_64-pc-windows-gnu
+crypto-common	0.2.2	MIT OR Apache-2.0	aarch64-apple-darwin,x86_64-apple-darwin,x86_64-pc-windows-gnu
+dasp_sample	0.11.0	MIT OR Apache-2.0	aarch64-apple-darwin,x86_64-apple-darwin,x86_64-pc-windows-gnu
+deranged	0.5.9	MIT OR Apache-2.0	x86_64-pc-windows-gnu
+digest	0.11.3	MIT OR Apache-2.0	aarch64-apple-darwin,x86_64-apple-darwin,x86_64-pc-windows-gnu
+dispatch2	0.3.1	Zlib OR Apache-2.0 OR MIT	aarch64-apple-darwin,x86_64-apple-darwin
+dpi	0.1.2	Apache-2.0 AND MIT	x86_64-pc-windows-gnu
+dunce	1.0.5	CC0-1.0 OR MIT-0 OR Apache-2.0	x86_64-pc-windows-gnu
+flate2	1.2.0	MIT OR Apache-2.0	aarch64-apple-darwin,x86_64-apple-darwin,x86_64-pc-windows-gnu
+http	1.6.0	MIT OR Apache-2.0	x86_64-pc-windows-gnu
+hybrid-array	0.4.16	MIT OR Apache-2.0	aarch64-apple-darwin,x86_64-apple-darwin,x86_64-pc-windows-gnu
+itoa	1.0.19	MIT OR Apache-2.0	aarch64-apple-darwin,x86_64-apple-darwin,x86_64-pc-windows-gnu
+libc	0.2.192	MIT OR Apache-2.0	aarch64-apple-darwin,x86_64-apple-darwin
+mach2	0.6.0	BSD-2-Clause OR MIT OR Apache-2.0	aarch64-apple-darwin,x86_64-apple-darwin
+memchr	2.8.4	Unlicense OR MIT	aarch64-apple-darwin,x86_64-apple-darwin,x86_64-pc-windows-gnu
+miniz_oxide	0.9.1	MIT OR Zlib OR Apache-2.0	aarch64-apple-darwin,x86_64-apple-darwin,x86_64-pc-windows-gnu
+num-conv	0.2.2	MIT OR Apache-2.0	x86_64-pc-windows-gnu
+objc2	0.6.5	MIT	aarch64-apple-darwin,x86_64-apple-darwin
+objc2-app-kit	0.3.2	Zlib OR Apache-2.0 OR MIT	aarch64-apple-darwin,x86_64-apple-darwin
+objc2-audio-toolbox	0.3.2	Zlib OR Apache-2.0 OR MIT	aarch64-apple-darwin,x86_64-apple-darwin
+objc2-cloud-kit	0.3.2	Zlib OR Apache-2.0 OR MIT	aarch64-apple-darwin,x86_64-apple-darwin
+objc2-core-audio	0.3.2	Zlib OR Apache-2.0 OR MIT	aarch64-apple-darwin,x86_64-apple-darwin
+objc2-core-audio-types	0.3.2	Zlib OR Apache-2.0 OR MIT	aarch64-apple-darwin,x86_64-apple-darwin
+objc2-core-data	0.3.2	Zlib OR Apache-2.0 OR MIT	aarch64-apple-darwin,x86_64-apple-darwin
+objc2-core-foundation	0.3.2	Zlib OR Apache-2.0 OR MIT	aarch64-apple-darwin,x86_64-apple-darwin
+objc2-core-graphics	0.3.2	Zlib OR Apache-2.0 OR MIT	aarch64-apple-darwin,x86_64-apple-darwin
+objc2-core-image	0.3.2	Zlib OR Apache-2.0 OR MIT	aarch64-apple-darwin,x86_64-apple-darwin
+objc2-core-text	0.3.2	Zlib OR Apache-2.0 OR MIT	aarch64-apple-darwin,x86_64-apple-darwin
+objc2-core-video	0.3.2	Zlib OR Apache-2.0 OR MIT	aarch64-apple-darwin,x86_64-apple-darwin
+objc2-encode	4.1.0	MIT	aarch64-apple-darwin,x86_64-apple-darwin
+objc2-foundation	0.3.2	MIT	aarch64-apple-darwin,x86_64-apple-darwin
+objc2-javascript-core	0.3.2	Zlib OR Apache-2.0 OR MIT	aarch64-apple-darwin,x86_64-apple-darwin
+objc2-metal	0.3.2	Zlib OR Apache-2.0 OR MIT	aarch64-apple-darwin,x86_64-apple-darwin
+objc2-quartz-core	0.3.2	Zlib OR Apache-2.0 OR MIT	aarch64-apple-darwin,x86_64-apple-darwin
+objc2-security	0.3.2	Zlib OR Apache-2.0 OR MIT	aarch64-apple-darwin,x86_64-apple-darwin
+objc2-web-kit	0.3.2	Zlib OR Apache-2.0 OR MIT	aarch64-apple-darwin,x86_64-apple-darwin
+powerfmt	0.2.1	MIT OR Apache-2.0	x86_64-pc-windows-gnu
+proc-macro2	1.0.113	MIT OR Apache-2.0	aarch64-apple-darwin,x86_64-apple-darwin,x86_64-pc-windows-gnu
+quote	1.0.47	MIT OR Apache-2.0	aarch64-apple-darwin,x86_64-apple-darwin,x86_64-pc-windows-gnu
+raw-window-handle	0.6.2	MIT OR Apache-2.0 OR Zlib	x86_64-pc-windows-gnu
+serde	1.0.230	MIT OR Apache-2.0	aarch64-apple-darwin,x86_64-apple-darwin,x86_64-pc-windows-gnu
+serde_core	1.0.230	MIT OR Apache-2.0	aarch64-apple-darwin,x86_64-apple-darwin,x86_64-pc-windows-gnu
+serde_json	1.0.158	MIT OR Apache-2.0	aarch64-apple-darwin,x86_64-apple-darwin,x86_64-pc-windows-gnu
+sha2	0.11.3	MIT OR Apache-2.0	aarch64-apple-darwin,x86_64-apple-darwin,x86_64-pc-windows-gnu
+simd-adler32	0.3.10	MIT	aarch64-apple-darwin,x86_64-apple-darwin,x86_64-pc-windows-gnu
+syn	2.0.119	MIT OR Apache-2.0	x86_64-pc-windows-gnu
+syn	3.0.12	MIT OR Apache-2.0	aarch64-apple-darwin,x86_64-apple-darwin,x86_64-pc-windows-gnu
+thiserror	2.0.27	MIT OR Apache-2.0	x86_64-pc-windows-gnu
+time	0.3.55	MIT OR Apache-2.0	x86_64-pc-windows-gnu
+time-core	0.1.9	MIT OR Apache-2.0	x86_64-pc-windows-gnu
+tinyvec	1.13.3	Zlib OR Apache-2.0 OR MIT	aarch64-apple-darwin,x86_64-apple-darwin,x86_64-pc-windows-gnu
+typenum	1.20.1	MIT OR Apache-2.0	aarch64-apple-darwin,x86_64-apple-darwin,x86_64-pc-windows-gnu
+unicode-ident	1.0.27	(MIT OR Apache-2.0) AND Unicode-3.0	aarch64-apple-darwin,x86_64-apple-darwin,x86_64-pc-windows-gnu
+unicode-normalization	0.1.26	(MIT OR Apache-2.0) AND Unicode-3.0	aarch64-apple-darwin,x86_64-apple-darwin,x86_64-pc-windows-gnu
+unicode-segmentation	1.14.0	MIT OR Apache-2.0	aarch64-apple-darwin,x86_64-apple-darwin,x86_64-pc-windows-gnu
+version_check	0.9.5	MIT/Apache-2.0	x86_64-pc-windows-gnu
+webview2-com	0.39.1	MIT	x86_64-pc-windows-gnu
+webview2-com-sys	0.39.1	MIT	x86_64-pc-windows-gnu
+windows	0.101.0	MIT OR Apache-2.0	x86_64-pc-windows-gnu
+windows	0.62.2	MIT OR Apache-2.0	x86_64-pc-windows-gnu
+windows-collections	0.101.0	MIT OR Apache-2.0	x86_64-pc-windows-gnu
+windows-collections	0.3.2	MIT OR Apache-2.0	x86_64-pc-windows-gnu
+windows-core	0.101.0	MIT OR Apache-2.0	x86_64-pc-windows-gnu
+windows-core	0.62.2	MIT OR Apache-2.0	x86_64-pc-windows-gnu
+windows-future	0.101.0	MIT OR Apache-2.0	x86_64-pc-windows-gnu
+windows-future	0.3.2	MIT OR Apache-2.0	x86_64-pc-windows-gnu
+windows-link	0.101.0	MIT OR Apache-2.0	x86_64-pc-windows-gnu
+windows-link	0.2.1	MIT OR Apache-2.0	x86_64-pc-windows-gnu
+windows-numerics	0.101.0	MIT OR Apache-2.0	x86_64-pc-windows-gnu
+windows-numerics	0.3.1	MIT OR Apache-2.0	x86_64-pc-windows-gnu
+windows-reference	0.101.0	MIT OR Apache-2.0	x86_64-pc-windows-gnu
+windows-result	0.101.0	MIT OR Apache-2.0	x86_64-pc-windows-gnu
+windows-result	0.4.1	MIT OR Apache-2.0	x86_64-pc-windows-gnu
+windows-strings	0.101.0	MIT OR Apache-2.0	x86_64-pc-windows-gnu
+windows-strings	0.5.1	MIT OR Apache-2.0	x86_64-pc-windows-gnu
+windows-sys	0.101.0	MIT OR Apache-2.0	x86_64-pc-windows-gnu
+windows-threading	0.101.0	MIT OR Apache-2.0	x86_64-pc-windows-gnu
+windows-threading	0.2.1	MIT OR Apache-2.0	x86_64-pc-windows-gnu
+windows-time	0.101.0	MIT OR Apache-2.0	x86_64-pc-windows-gnu
+windows-version	0.1.7	MIT OR Apache-2.0	x86_64-pc-windows-gnu
+wry	0.58.3	Apache-2.0 OR MIT	x86_64-pc-windows-gnu
+zmij	1.0.23	MIT	aarch64-apple-darwin,x86_64-apple-darwin,x86_64-pc-windows-gnu

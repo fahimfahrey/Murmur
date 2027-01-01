@@ -1,0 +1,86 @@
+{
+  "before": {
+    "bn": [
+      [
+        308.2,
+        102694912,
+        "0.30 real         0.66 user         0.03 sys"
+      ],
+      [
+        289.9,
+        97550336,
+        "0.28 real         0.63 user         0.02 sys"
+      ],
+      [
+        285.9,
+        98320384,
+        "0.28 real         0.62 user         0.02 sys"
+      ]
+    ],
+    "en": [
+      [
+        321.2,
+        106004480,
+        "0.31 real         0.56 user         0.03 sys"
+      ],
+      [
+        255.0,
+        105086976,
+        "0.25 real         0.56 user         0.02 sys"
+      ],
+      [
+        255.2,
+        106070016,
+        "0.25 real         0.56 user         0.02 sys"
+      ]
+    ]
+  },
+  "after": {
+    "bn": [
+      [
+        1013.4,
+        97845248,
+        "1.00 real         0.64 user         0.03 sys"
+      ],
+      [
+        286.6,
+        100777984,
+        "0.28 real         0.63 user         0.02 sys"
+      ],
+      [
+        285.4,
+        103415808,
+        "0.28 real         0.63 user         0.02 sys"
+      ]
+    ],
+    "en": [
+      [
+        317.4,
+        105398272,
+        "0.31 real         0.56 user         0.03 sys"
+      ],
+      [
+        259.7,
+        106102784,
+        "0.25 real         0.57 user         0.02 sys"
+      ],
+      [
+        255.8,
+        105365504,
+        "0.25 real         0.56 user         0.02 sys"
+      ]
+    ]
+  },
+  "columns": [
+    "wall_ms",
+    "peak_rss_bytes",
+    "time_output"
+  ],
+  "timings": [
+    "TIMING bn 0 load=189.370167ms first=Some(364.462084ms) stable=Some(1.347935834s) flush=283.360167ms",
+    "TIMING bn 1 load=124.833\u00b5s first=Some(395.271667ms) stable=Some(1.356131208s) flush=270.101458ms",
+    "TIMING en 0 load=173.648ms first=Some(891.574709ms) stable=Some(1.220882625s) flush=72.33175ms",
+    "TIMING en 1 load=225.75\u00b5s first=Some(889.398208ms) stable=Some(1.222748333s) flush=88.693167ms",
+    "TIMING 10000 committed commands 7.077333ms"
+  ]
+}
