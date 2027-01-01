@@ -1,5 +1,5 @@
 Package: murmur-ibus
-Version: 0.5.3
+Version: 0.5.5
 Architecture: arm64
 Maintainer: Murmur <murmur@localhost>
 Depends: python3, python3-gi, ibus, gir1.2-ibus-1.0, alsa-utils, libgcc-s1, libc6 (>= 2.31)

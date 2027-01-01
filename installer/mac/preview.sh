@@ -28,7 +28,7 @@ for edition in full bn en; do
  res="$inside/Resources"
  mkdir -p "$inside/MacOS" "$res/languages"
  cp "$bin" "$inside/MacOS/murmur"
- sed 's/@VERSION@/0.5.3/g' installer/mac/Info.plist >"$inside/Info.plist"
+ sed 's/@VERSION@/0.5.5/g' installer/mac/Info.plist >"$inside/Info.plist"
  cp "$stage/MurmurWave.icns" assets/menu*.png assets/Noto-OFL.txt LICENSE THIRD-PARTY-NOTICES.md "$res/"
  case "$edition" in
  full) cp models/* "$res/languages/" ;;

@@ -65,7 +65,7 @@ Function CheckWebView2
     ReadRegStr $0 HKCU "Software\Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}" "pv"
   ${EndIf}
   ${If} $0 == ""
-    MessageBox MB_YESNO|MB_ICONINFORMATION "Murmur's window uses Microsoft Edge WebView2 Runtime, which is not installed. Open the Microsoft download page now? Speaking in other apps works without it." IDNO +2
+    MessageBox MB_YESNO|MB_ICONINFORMATION "Murmur's window uses Microsoft Edge WebView2 Runtime, which is not installed. Open the Microsoft download page now? Speaking in other apps works without it." /SD IDNO IDNO +2
       ExecShell "open" "https://go.microsoft.com/fwlink/p/?LinkId=2124703"
   ${EndIf}
 FunctionEnd

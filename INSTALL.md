@@ -1,13 +1,13 @@
 # Murmur • Native previews
 
-These are local test packages. Windows has not been run. Linux was tested headlessly and Android on a virtual device. The iPhone project has no installable binary yet. Avoid sensitive dictation during testing. The microphone and input method have access to sensitive content.
+These are preview packages. Windows was tested under Wine. Native Windows validation remains open. Linux was tested headlessly and Android on a virtual device. The iPhone project has no installable binary yet. Avoid sensitive dictation during testing. The microphone and input method have access to sensitive content.
 
 ## Android • 64-bit ARM, Android 8 or later
 
 1. Transfer **Murmur-preview.apk** to an ARM64 device. This is a locally debug-signed build. Check its SHA-256 against the provided list. Android may ask you to allow your chosen file manager to install this APK. Revoke that permission after testing.
 2. Open Murmur. The setup screen shows three steps with live status: **Allow the microphone**, **Enable the keyboard**, and **Try dictation**. Complete the visible step and return to Murmur. Completed steps are skipped. If microphone access was denied for good, the button opens the phone's app settings instead.
 3. Choose the dictation language with the **English / বাংলা** switch on the setup screen. Murmur keeps this choice for the keyboard.
-4. Tap the **Try it here** field, open the keyboard picker and select Murmur. The keyboard shows a status line, a live wave, and a round **Speak** key with **Backspace** and **Space** beside it. Tap **Speak**, then **Stop** to insert. Or hold **Speak** for at least 300 ms and release. The timer shows the length of the recording. Each recording stops at 60 seconds. A live preview appears above the waveform. Stop to insert the final result once. Below the microphone are **Delete word** and **Delete sentence** keys, then two rows of punctuation (including Bangla dari) and a number row. Choose the language on the setup screen; the keyboard has no language switch or keyboard picker key.
+4. Tap the **Try it here** field, open the keyboard picker and select Murmur. The keyboard shows a status line, a live wave, and a round **Speak** key with **Backspace** and **Space** beside it. Tap **Speak**, then **Stop** to finish. Or hold **Speak** for at least 300 ms and release. The timer shows the length of the recording. Each recording stops at 60 seconds. Stable words appear directly in the field. Stop to finish the last phrase. Below the microphone are **Delete word** and **Delete sentence** keys, then two rows of punctuation (including Bangla dari) and a number row. Choose the language on the setup screen; the keyboard has no language switch or keyboard picker key.
 5. Moving the cursor or leaving the field cancels a pending result. Password and numeric fields are excluded. To remove, switch to your original keyboard and uninstall Murmur.
 
 Build from source with Rust 2024, the aarch64-linux-android Rust target, JDK 17, Android SDK platform 36, build-tools 36.0.0 and NDK 27.2.12479018. Set ANDROID_HOME to the SDK root and JAVA_HOME to the JDK. Put the JDK bin directory on PATH. Run `sh native/android/build.sh`. It generates a local debug key under target/ and writes target/installer/Murmur-preview.apk. Do not distribute that key or use it for a production release.
@@ -16,14 +16,14 @@ Build from source with Rust 2024, the aarch64-linux-android Rust target, JDK 17,
 
 1. Check `dpkg --print-architecture`. Choose **murmur-amd64.deb** for Intel/AMD x86-64 or **murmur-arm64.deb** for ARM64. Open it in the graphical package installer. It requires IBus, Python 3 with GObject bindings, ALSA utilities and glibc 2.31 or later. This preview does not support Fcitx directly.
 2. The install prints three short steps. Sign out and back in, or run `ibus restart`. In Settings → Keyboard → Input Sources, add **Murmur Voice** under Bengali. Select it in a text field. Some desktops require selecting IBus as the input method first.
-3. Bengali is the default. Press **F9** to change languages. Murmur remembers the last language in `~/.config/murmur/voice.ini`. Hold **F8** while speaking. Editors with IBus preedit support show a live preview. Release to insert the final text once. Press **Escape** to cancel. Recording stops after 60 seconds. The default ALSA capture device must be available to arecord. Both language models load once and stay in memory, so later dictation starts faster.
+3. Bengali is the default. Press **F9** to change languages. Murmur remembers the last language in `~/.config/murmur/voice.ini`. Hold **F8** while speaking. Stable words go directly into the IBus client. Release to finish. Press **Escape** to cancel. Recording stops after 60 seconds. The default ALSA capture device must be available to arecord. Both language models load once and stay in memory, so later dictation starts faster.
 4. Switch input sources and remove the murmur-ibus package through the package manager to uninstall.
 
 To build on Debian with Rust 2024 and dpkg-deb, run `sh native/linux/package.sh` from the repository root. The output is under target/installer.
 
 ## Voice commands on Android and Linux
 
-Select English or Bengali before recording. Pause briefly, say “command new line” or “command comma”, then continue. A single-line Android field gets a space for a line break. An editor may ignore formatting it cannot display. Use the on-screen stop button or release the shortcut to end capture. These input methods support local text edits in the current utterance. They do not launch other apps, store dictation history or offer the full desktop command editor.
+Select English or Bengali before recording. Pause briefly, say “command new line” or “command comma”, then continue. A single-line Android field gets a space for a line break. An editor may ignore formatting it cannot display. Use the on-screen stop button or release the shortcut to end capture. Short phrases or slow devices may wait until release. Cancel and spoken edits cannot retract words already inserted. They do not launch other apps, store dictation history or offer the full desktop command editor.
 
 ## Windows • x64
 

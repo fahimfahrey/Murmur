@@ -1137,7 +1137,7 @@ dependencies = [
 
 [[package]]
 name = "murmur"
-version = "0.5.3"
+version = "0.5.5"
 dependencies = [
  "block2",
  "cpal",

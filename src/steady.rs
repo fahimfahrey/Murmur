@@ -74,6 +74,11 @@ pub fn delta(written: &mut String, words: &str) -> Option<String> {
         written.push_str(delta);
         return Some(delta.to_owned());
     }
+    // A decoder commit can momentarily omit the start of the next
+    // sentence. Keep the delivery cursor until that partial returns.
+    if !words.is_empty() && written.starts_with(words) {
+        return None;
+    }
     // A command or a final hypothesis can revise text already delivered.
     // Rebase without deleting or replaying anything in the external editor.
     let previous = written.trim_end();
@@ -99,6 +104,16 @@ pub fn delta(written: &mut String, words: &str) -> Option<String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn boundary_does_not_replay_the_next_sentence() {
+        let mut sent = String::from("First. next words");
+        assert_eq!(delta(&mut sent, "First."), None);
+        assert_eq!(
+            delta(&mut sent, "First. Next words here.").as_deref(),
+            Some(" here.")
+        );
+    }
 
     fn words(text: &str) -> Vec<String> {
         text.split(' ').map(|word| format!(" {word}")).collect()

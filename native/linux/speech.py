@@ -44,7 +44,7 @@ def preload(root: Path, langs=("en", "bn")) -> None:
             pass
 
 
-def stream(root, lang, source, preview, canceled):
+def stream(root, lang, source, preview, canceled, direct=False):
     lib = _begin(root, lang)
     result = create_string_buffer(65536)
     last = ""
@@ -55,13 +55,13 @@ def stream(root, lang, source, preview, canceled):
             count += len(data)
             if len(data) % 2 or count > 120 * 32000:
                 raise ValueError("Invalid audio")
-            n = lib.murmur_feed(data, len(data)//2, not data, result, len(result))
+            n = lib.murmur_feed(data, len(data)//2, (2 if direct else 0) | int(not data), result, len(result))
             if n < 0:
                 raise RuntimeError("Cannot transcribe audio")
             text = result[:n].decode("utf-8")
             if not data:
                 return (text if count >= 3200 else ""), count
-            if text != last:
+            if (direct and text) or (not direct and text != last):
                 preview(text)
                 last = text
         return "", count

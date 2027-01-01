@@ -52,6 +52,10 @@ public final class VoiceKeyboard extends InputMethodService {
     private boolean bengali = true;
     private boolean blocked = true;
     private int active = -1;
+    private int cursor = -1;
+    private boolean selected;
+    private boolean sent;
+    private final java.util.ArrayDeque<Integer> expected = new java.util.ArrayDeque<>();
 
     private SharedPreferences prefs;
     private SharedPreferences.OnSharedPreferenceChangeListener prefListener;
@@ -277,6 +281,11 @@ public final class VoiceKeyboard extends InputMethodService {
 
     private void deleteBefore(InputConnection target, int count) {
         if (count <= 0) return;
+        CharSequence selection = target.getSelectedText(0);
+        if (selection != null && selection.length() > 0) {
+            target.commitText("", 1);
+            return;
+        }
         if (target.deleteSurroundingText(count, 0)) return;
         target.sendKeyEvent(new KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_DEL));
         target.sendKeyEvent(new KeyEvent(KeyEvent.ACTION_UP, KeyEvent.KEYCODE_DEL));
@@ -294,18 +303,10 @@ public final class VoiceKeyboard extends InputMethodService {
             return;
         }
         int end = text.length();
-        int start = end - Character.charCount(Character.codePointBefore(text, end));
-        while (start > 0) {
-            int cp = Character.codePointBefore(text, start);
-            int type = Character.getType(cp);
-            boolean mark = type == Character.NON_SPACING_MARK
-                || type == Character.COMBINING_SPACING_MARK
-                || type == Character.ENCLOSING_MARK
-                || type == Character.FORMAT
-                || cp == 0x200D || cp == 0xFE0F;
-            if (!mark) break;
-            start -= Character.charCount(cp);
-        }
+        android.icu.text.BreakIterator clusters = android.icu.text.BreakIterator.getCharacterInstance(Locale.ROOT);
+        clusters.setText(text);
+        int start = clusters.preceding(end);
+        if (start < 0) return;
         deleteBefore(target, end - start);
     }
 
@@ -446,7 +447,7 @@ public final class VoiceKeyboard extends InputMethodService {
         status.setTextColor(INK);
         if (blocked) status.setText("Not available in this field");
         else if (missing) status.setText("Microphone is off");
-        else if (listening) status.setText("Listening · tap Stop to insert");
+        else if (listening) status.setText("Listening · tap to stop");
         else if (busy) status.setText("Transcribing…");
         else status.setText("Ready · tap or hold Speak");
     }
@@ -455,6 +456,9 @@ public final class VoiceKeyboard extends InputMethodService {
     public void onStartInput(EditorInfo info, boolean restart) {
         super.onStartInput(info, restart);
         cancel();
+        cursor = info.initialSelStart;
+        selected = info.initialSelStart != info.initialSelEnd;
+        expected.clear();
         int cls = info.inputType & InputType.TYPE_MASK_CLASS;
         int var = info.inputType & InputType.TYPE_MASK_VARIATION;
         blocked = cls != InputType.TYPE_CLASS_TEXT
@@ -478,6 +482,13 @@ public final class VoiceKeyboard extends InputMethodService {
     public void onUpdateSelection(int oldSelStart, int oldSelEnd, int newSelStart, int newSelEnd,
         int candidatesStart, int candidatesEnd) {
         super.onUpdateSelection(oldSelStart, oldSelEnd, newSelStart, newSelEnd, candidatesStart, candidatesEnd);
+        selected = newSelStart != newSelEnd;
+        if (!selected && expected.contains(newSelStart)) {
+            // Some editors coalesce consecutive selection notifications.
+            while (expected.removeFirst() != newSelStart) {}
+            return;
+        }
+        cursor = newSelStart;
         if (busy && (oldSelStart != newSelStart || oldSelEnd != newSelEnd)) {
             cancel();
             if (status != null) {
@@ -489,6 +500,7 @@ public final class VoiceKeyboard extends InputMethodService {
 
     private void cancel() {
         session++;
+        expected.clear();
         listening = false;
         busy = false;
         active = -1;
@@ -545,6 +557,12 @@ public final class VoiceKeyboard extends InputMethodService {
         }
         InputConnection target = getCurrentInputConnection();
         if (target == null) return;
+        if (selected) {
+            status.setText("Place the cursor without selecting text");
+            return;
+        }
+        sent = false;
+        expected.clear();
         int id = ++session;
         boolean bn = bengali;
         busy = true;
@@ -573,20 +591,31 @@ public final class VoiceKeyboard extends InputMethodService {
                 if (id != session) return;
                 if (!begin(getAssets(), bn)) throw new IllegalStateException();
                 int samples = 0;
-                String previous = "";
+
                 while (id == session && (!finished.get() || !chunks.isEmpty())) {
                     short[] chunk = chunks.poll(60, java.util.concurrent.TimeUnit.MILLISECONDS);
                     if (chunk == null) continue;
                     samples += chunk.length;
                     byte[] bytes = feed(chunk, false);
                     if (bytes == null) throw new IllegalStateException();
-                    String preview = new String(bytes, StandardCharsets.UTF_8);
-                    if (!preview.equals(previous)) {
-                        previous = preview;
+                    if (bytes.length > 0) {
+                        String delta = new String(bytes, StandardCharsets.UTF_8);
                         main.post(() -> {
-                            if (id == session && listening && !blocked && target == getCurrentInputConnection()) {
-                                status.setTypeface(bn ? Ui.bengali(this) : Ui.sans(true));
-                                status.setText(preview.isEmpty() ? "Listening…" : preview);
+                            if (id != session || !busy) return;
+                            if (blocked || selected || target != getCurrentInputConnection() || !isInputViewShown()) {
+                                cancel();
+                                return;
+                            }
+                            String piece = multiline ? delta : delta.replace('\n',' ').replace('\t',' ');
+                            if (cursor >= 0) {
+                                cursor += piece.length();
+                                expected.addLast(cursor);
+                            }
+                            if (!target.commitText(piece, 1)) {
+                                cancel();
+                                status.setText("This field did not accept text");
+                            } else {
+                                sent = true;
                             }
                         });
                     }
@@ -609,16 +638,17 @@ public final class VoiceKeyboard extends InputMethodService {
                 if (id != session) return;
                 stop();
                 busy = false;
+                expected.clear();
                 listening = false;
                 ready();
                 if (blocked || target != getCurrentInputConnection() || !isInputViewShown()) return;
                 if (text == null) {
                     status.setTextColor(0xFFFFD0A8);
                     status.setText("Check the microphone and try again");
-                } else if (text.isEmpty()) {
+                } else if (text.isEmpty() && !sent) {
                     status.setTextColor(0xFFFFD0A8);
                     status.setText("No words detected. Try again.");
-                } else if (!target.commitText(text + " ", 1)) {
+                } else if (!target.commitText(text + (text.endsWith("\n") ? "" : " "), 1)) {
                     status.setTextColor(0xFFFFD0A8);
                     status.setText("This field did not accept text");
                 }

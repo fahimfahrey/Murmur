@@ -142,6 +142,7 @@ mod tests {
                     murmur_begin(std::ptr::null(), 0, std::ptr::null(), 0, bn),
                     0
                 );
+                let final_text = std::str::from_utf8(&out[..n as usize]).unwrap().to_owned();
                 let mut live = String::new();
                 for chunk in samples.chunks(3200) {
                     let n =
@@ -153,7 +154,7 @@ mod tests {
                 let n = murmur_feed(std::ptr::null(), 0, 3, out.as_mut_ptr(), out.len());
                 assert!(n >= 0);
                 live.push_str(std::str::from_utf8(&out[..n as usize]).unwrap());
-                assert_eq!(live.matches(expected).count(), 1, "{live}");
+                assert_eq!(live.to_lowercase(), final_text.to_lowercase());
                 assert_eq!(
                     murmur_begin(std::ptr::null(), 0, std::ptr::null(), 0, bn),
                     0

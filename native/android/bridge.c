@@ -28,7 +28,7 @@ JNIEXPORT jbyteArray JNICALL Java_local_murmur_voice_VoiceKeyboard_feed(
  if(n)(*env)->GetShortArrayRegion(env,pcm,0,n,samples);
  if((*env)->ExceptionCheck(env))return NULL;
  uint8_t out[65536];
- int size=murmur_feed(samples,n,end,out,sizeof out);
+ int size=murmur_feed(samples,n,2 | end,out,sizeof out);
  if(size<0)return NULL;
  jbyteArray result=(*env)->NewByteArray(env,size);
  if(result && size)(*env)->SetByteArrayRegion(env,result,0,size,(const jbyte*)out);

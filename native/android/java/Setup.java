@@ -364,7 +364,7 @@ public class Setup extends Activity {
             markers[i].setContentDescription(labels[i]+(complete ? ", complete" : i==step ? ", current" : ", next"));
             if(i<2)lines[i].setBackgroundColor(Ui.color(this,complete ? R.color.jade : R.color.line));
         }
-        tryBody.setText(done ? "Keep Murmur selected to dictate in other apps. Use the keyboard icon to switch back."
+        tryBody.setText(done ? "Keep Murmur selected to dictate in other apps. Use the system keyboard picker to switch back."
             : (active ? "Tap the field, then tap or hold the mic." : "Choose Murmur, then tap or hold the mic.")
                 + " Say “command new line” to start a line. Record up to 60 seconds.");
     }

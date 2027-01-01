@@ -52,3 +52,7 @@ Mac writer uses literal breaks for native multiline insertion, Unicode separator
 ## Android, Linux and Windows preview pass
 
 No GitHub publication until physical phone and Windows testing. See TESTING.md for exact coverage and pending checks. Updated setup, keyboard and JNI bridge in native/android, shared streaming session and hybrid text command processing in native/core, incremental IBus preview and focus guards in native/linux and focused UI Automation element tracking and layout handling in src/system/windows. All deliverable packages and checksums are in target/installer. Use the project APK only, never a fixture build. No release signing credentials were generated.
+
+## 0.5.5 preview
+
+Supersedes the earlier publication hold. Android and Linux deliver stable words to the active field using native/core incremental mode. Keep the delivery cursor across transient sentence retractions. Windows now links the LLVM unwind runtime statically. The desktop, Android and Linux packages are aligned at 0.5.5. See TESTING.md for coverage, including the Wine and emulation limits. Native Windows, physical phone and graphical Linux checks remain open.

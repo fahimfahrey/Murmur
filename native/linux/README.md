@@ -7,8 +7,8 @@ Offline Bengali and English dictation as an IBus input method.
 1. Install `murmur-amd64.deb` or `murmur-arm64.deb`.
 2. Sign out and back in, or run `ibus restart`.
 3. Open Settings, Keyboard, Input Sources, add Bengali and choose Murmur Voice.
-4. In a text field, hold F8 while you speak. Release F8 to insert the words.
-5. Press F9 to switch English and Bengali. Press Escape to cancel.
+4. In a text field, hold F8 while you speak. Stable words appear in the field. Release F8 to finish.
+5. Press F9 to switch English and Bengali. Escape stops capture and leaves inserted words in place.
 
 Murmur does not appear in password or PIN fields. A recording stops at 60
 seconds. Audio stays in memory. Both language models are bundled, so no

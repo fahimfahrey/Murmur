@@ -4,11 +4,13 @@ Offline voice typing for Mac, Windows, Linux and Android. Speak, and Murmur type
 
 These are preview builds for testing, not a production release. See [INSTALL.md](INSTALL.md) for full details and [TESTING.md](TESTING.md) for test coverage.
 
-<img src="assets/murmur-launch-poster.jpg" alt="Murmur poster: Speak. It types." width="260">
+<img src="assets/murmur-voice-typing.png" alt="Murmur offline voice typing in Bengali and English" width="260">
+
+Stable words appear in the active editor as you speak. Short phrases or slower devices may wait until you finish. Cancel stops future output and leaves words already typed in place.
 
 ## Download
 
-Get the latest files from [Releases](https://github.com/fahimfahrey/Murmur/releases/latest):
+Get the latest files from [Releases](https://github.com/fahimfahrey/Murmur/releases/tag/v0.5.5):
 
 | Platform | File | Needs |
 |---|---|---|
@@ -36,7 +38,7 @@ Check each file against `SHA256SUMS.txt` before you install.
 **Linux**
 1. Open the `.deb` file in your package installer. It needs IBus and `arecord`.
 2. Sign out and back in, or run `ibus restart`. Add **Murmur Voice** under Bengali in **Settings → Keyboard → Input Sources**.
-3. Hold **F8** to speak. Release to insert. Press **F9** to change language. Press **Escape** to cancel.
+3. Hold **F8** to speak. Stable words appear as you speak. Release to finish. Press **F9** to change language. Press **Escape** to cancel.
 4. Remove the `murmur-ibus` package to uninstall.
 
 **Android**
@@ -102,7 +104,7 @@ Run `cargo test --locked --offline` after a desktop build. Rebuilding on macOS m
 
 ## ডাউনলোড
 
-সর্বশেষ ফাইল [Releases](https://github.com/fahimfahrey/Murmur/releases/latest) পাতা থেকে নিন।
+সর্বশেষ ফাইল [Releases](https://github.com/fahimfahrey/Murmur/releases/tag/v0.5.5) পাতা থেকে নিন।
 
 | প্ল্যাটফর্ম | ফাইল | প্রয়োজন |
 |---|---|---|
@@ -130,7 +132,7 @@ Run `cargo test --locked --offline` after a desktop build. Rebuilding on macOS m
 **লিনাক্স**
 1. `.deb` ফাইল প্যাকেজ ইনস্টলারে খুলুন। IBus ও `arecord` লাগবে।
 2. লগ আউট করে আবার ঢুকুন, বা `ibus restart` চালান। **Settings → Keyboard → Input Sources**-এ বাংলার নিচে **Murmur Voice** যোগ করুন।
-3. কথা বলতে **F8** চেপে ধরুন, ছেড়ে দিলে লেখা বসবে। ভাষা বদলাতে **F9**, বাতিল করতে **Escape**।
+3. কথা বলতে **F8** চেপে ধরুন, কথা বলার সময়ই লেখা শুরু হবে। শেষ করতে বোতাম ছেড়ে দিন। ভাষা বদলাতে **F9**, বাতিল করতে **Escape**।
 4. `murmur-ibus` প্যাকেজ মুছে আনইনস্টল করুন।
 
 **অ্যান্ড্রয়েড**

@@ -13,7 +13,7 @@ class Probe(Murmur):
     def show(self,text):
         self.message=text
     def commit_text(self,text):
-        self.sent.append(text.get_text())
+        self.received.append(text.get_text())
 
 class Recording:
     def __init__(self,*args,**kwargs):
@@ -34,7 +34,7 @@ class Recording:
         return b'0'*16000,b''
 
 m=Probe(connection=bus,object_path='/murmur')
-m.sent=[]
+m.received=[]
 m.emit("focus-in")
 with patch('engine.subprocess.Popen',Recording),patch('engine.stream',return_value=('Hello',6400)):
     m.emit("set-content-type",int(IBus.InputPurpose.PASSWORD),0)
@@ -45,12 +45,13 @@ with patch('engine.subprocess.Popen',Recording),patch('engine.stream',return_val
     loop=GLib.MainLoop()
     GLib.timeout_add(250,loop.quit)
     loop.run()
-    assert m.sent==['Hello '],(m.sent,m.message)
+    assert m.received==['Hello '],(m.received,m.message)
     assert m.emit("process-key-event",IBus.KEY_F9,0,0) and m.lang=="en"
     assert m.emit("process-key-event",IBus.KEY_F8,0,0)
     old=m.serial
     m.emit("focus-out")
+    m.preview(old,"wrong")
     m.deliver(old,"wrong","")
-    assert m.sent==['Hello ']
+    assert m.received==['Hello ']
 assert m.lang == "en" and engine.read_language() == "en"
 print('IBus focus, password guard, F8 press/release, single commit, F9 persistence and cancellation passed')

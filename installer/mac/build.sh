@@ -10,7 +10,7 @@ app=$stage/Murmur.app
 inside=$app/Contents
 mkdir -p "$inside/MacOS" "$inside/Resources/languages" "$stage/Murmur.iconset"
 cp target/release/murmur "$inside/MacOS/"
-sed 's/@VERSION@/0.5.3/g' installer/mac/Info.plist >"$inside/Info.plist"
+sed 's/@VERSION@/0.5.5/g' installer/mac/Info.plist >"$inside/Info.plist"
 cp models/* "$inside/Resources/languages/"
 cp assets/menu*.png assets/Noto-OFL.txt LICENSE THIRD-PARTY-NOTICES.md "$inside/Resources/"
 for size in 16 32 128 256 512; do

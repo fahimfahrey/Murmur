@@ -12,6 +12,9 @@ for lang,file,expected in [('bn','1','দেশের'),('en','2','your country'
         previews=[]
         final,count=stream(root,lang,BytesIO(pcm),previews.append,lambda:False)
         assert previews and expected in final and count==len(pcm)
+        pieces=[]
+        tail,count=stream(root,lang,BytesIO(pcm),pieces.append,lambda:False,direct=True)
+        assert pieces and ("".join(pieces)+tail).casefold()==final.casefold()
         print(lang,'passed')
 assert recognize(root,'en',bytes(32000))==''
 print('silence passed')

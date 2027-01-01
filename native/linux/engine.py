@@ -114,10 +114,11 @@ class Murmur(IBus.Engine):
         except OSError:
             self.show("Install alsa-utils and check the microphone")
             return True
+        self.sent = False
         self.job = job
         self.busy = True
         self.serial += 1
-        self.show("Listening · " + self.lang.upper() + " · Release F8 to insert")
+        self.show("Listening · " + self.lang.upper() + " · Release F8 to stop")
         threading.Thread(target=self.finish, args=(job, self.serial, self.lang), daemon=True).start()
         return True
 
@@ -126,10 +127,10 @@ class Murmur(IBus.Engine):
             with job.stdout as source:
                 text, count = stream(ROOT, lang, source,
                     lambda value: GLib.idle_add(self.preview, serial, value),
-                    lambda: serial != self.serial)
+                    lambda: serial != self.serial, direct=True)
             message = "No words detected" if count else "Check microphone access"
         except (OSError, RuntimeError, ValueError):
-            text, message = "", "Model or audio error"
+            text, message = None, "Model or audio error"
         finally:
             if job.poll() is None:
                 job.terminate()
@@ -138,7 +139,9 @@ class Murmur(IBus.Engine):
 
     def preview(self, serial, value):
         if serial == self.serial and self.busy and self.focused and not self.private:
-            self.update_preedit_text(IBus.Text.new_from_string(value), len(value), bool(value))
+            if value:
+                self.commit_text(IBus.Text.new_from_string(value))
+                self.sent = True
         return False
 
     def deliver(self, serial, text, message):
@@ -146,9 +149,10 @@ class Murmur(IBus.Engine):
             self.busy = False
             self.job = None
             self.hide_preedit_text()
-            self.show("" if text else message)
-            if text:
-                self.commit_text(IBus.Text.new_from_string(text + " "))
+            success = text is not None and (self.sent or bool(text))
+            self.show("" if success else message)
+            if success:
+                self.commit_text(IBus.Text.new_from_string(text if text.endswith("\n") else text + " "))
         return False
 
 
