@@ -22,7 +22,7 @@ import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
 
-/** The Murmur setup and try-out screen. */
+/** Setup, home and dictation practice. */
 public class Setup extends Activity {
     private static final String BANGLA = "\u09ac\u09be\u0982\u09b2\u09be";
 
@@ -49,6 +49,17 @@ public class Setup extends Activity {
     private TextView langEn;
     private TextView langBn;
     private EditText test;
+    private LinearLayout rail, home;
+    private ScrollView scroll;
+    private TextView homeStatus;
+    private Ui.Pill languageAction, selectKeyboard;
+    private boolean practicing;
+    private LinearLayout page;
+    private View banner;
+    private static final String HOME = "setup_finished";
+
+    // Optional home-only footer after the page content. Disabled allocates no view.
+    protected View createHomeBanner() { return null; }
 
     private int dp(float value) {
         return Ui.dp(this, value);
@@ -70,7 +81,8 @@ public class Setup extends Activity {
         super.onCreate(state);
         prefs = getSharedPreferences("murmur", MODE_PRIVATE);
 
-        ScrollView scroll = new ScrollView(this);
+        practicing = state != null && state.getBoolean("practicing");
+        scroll = new ScrollView(this);
         scroll.setFillViewport(true);
         scroll.setClipToPadding(true);
         scroll.setBackgroundColor(Ui.color(this, R.color.canvas));
@@ -100,7 +112,7 @@ public class Setup extends Activity {
             return insets;
         });
 
-        LinearLayout page = new LinearLayout(this);
+        page = new LinearLayout(this);
         page.setOrientation(LinearLayout.VERTICAL);
         page.setPadding(dp(18), dp(10), dp(18), 0);
         scroll.addView(page, new ScrollView.LayoutParams(
@@ -131,7 +143,7 @@ public class Setup extends Activity {
         progress=Ui.text(this,"",14,Ui.color(this,R.color.soft),Ui.sans(true));
         progress.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
         add(page,progress,28);
-        LinearLayout rail=new LinearLayout(this);
+        rail=new LinearLayout(this);
         rail.setGravity(Gravity.CENTER_VERTICAL);
         for(int i=0;i<3;i++){
             if(i>0){
@@ -145,9 +157,25 @@ public class Setup extends Activity {
         }
         add(page,rail,12);
         buildSteps(page);
+        buildHome(page);
         TextView footer=Ui.text(this,"Works offline  ·  Audio is never saved",13,Ui.color(this,R.color.soft),Ui.sans(false));
         footer.setGravity(Gravity.CENTER);
         add(page,footer,24);
+        TextView privacy = Ui.text(this, "Privacy policy", 14, Ui.color(this, R.color.jade_deep), Ui.sans(true));
+        privacy.setMinHeight(dp(48));
+        privacy.setGravity(Gravity.CENTER);
+        privacy.setOnClickListener(v -> {
+            try (java.io.InputStream stream = getAssets().open("privacy.txt");
+                 java.util.Scanner scanner = new java.util.Scanner(stream, "UTF-8")) {
+                new android.app.AlertDialog.Builder(this)
+                    .setTitle("Privacy policy")
+                    .setMessage(scanner.useDelimiter("\\A").next())
+                    .setPositiveButton("Close", null).show();
+            } catch (java.io.IOException error) {
+                android.widget.Toast.makeText(this, "Contact fahimfahrey@gmail.com", android.widget.Toast.LENGTH_LONG).show();
+            }
+        });
+        add(page, privacy, 2);
         refresh();
     }
 
@@ -189,7 +217,7 @@ public class Setup extends Activity {
         add(page, mic.view, 14);
 
         Card keyboard = card(2, R.drawable.ic_keyboard, "Enable the keyboard",
-            "Turn on Murmur in the keyboard list, then return here. Password and number fields stay off limits.");
+            "Murmur processes keystrokes, selections and nearby text on this device to type and edit. Text goes into the app you choose. Enable Murmur in keyboard settings, then return here.");
         Ui.Pill keyboardAction = Ui.pill(this, "Open keyboard settings", R.drawable.ic_keyboard, true,
             view -> startActivity(new Intent(Settings.ACTION_INPUT_METHOD_SETTINGS)));
         action(keyboard, keyboardAction.view);
@@ -237,6 +265,15 @@ public class Setup extends Activity {
             LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
         testParams.topMargin = dp(7);
         speak.view.addView(test, testParams);
+        add(speak.view, Ui.pill(this, "Go to home", R.drawable.ic_check, false, v -> {
+            test.clearFocus();
+            InputMethodManager imm = getSystemService(InputMethodManager.class);
+            if (imm != null) imm.hideSoftInputFromWindow(test.getWindowToken(), 0);
+            prefs.edit().putBoolean(HOME, true).apply();
+            practicing = false;
+            refresh();
+            scroll.scrollTo(0, 0);
+        }).view, 14);
         add(page, speak.view, 14);
         test.setSaveEnabled(false);
         test.setOnFocusChangeListener((v,focused) -> { if (focused) drawSteps(); });
@@ -246,6 +283,48 @@ public class Setup extends Activity {
             public void afterTextChanged(android.text.Editable s){ drawSteps(); }
         });
         drawLanguage();
+    }
+
+    private void buildHome(LinearLayout page) {
+        home = new LinearLayout(this);
+        home.setOrientation(LinearLayout.VERTICAL);
+        home.setVisibility(View.GONE);
+        add(page, home, 16);
+
+        homeStatus = Ui.text(this, "", 16, Ui.color(this, R.color.jade_deep), Ui.sans(true));
+        homeStatus.setBackgroundResource(R.drawable.bg_card);
+        homeStatus.setPadding(dp(18), dp(16), dp(18), dp(16));
+        add(home, homeStatus, 0);
+        selectKeyboard = Ui.pill(this, "Choose Murmur keyboard", R.drawable.ic_keyboard, true, v -> {
+            InputMethodManager imm = getSystemService(InputMethodManager.class);
+            if (imm != null) imm.showInputMethodPicker();
+        });
+        add(home, selectKeyboard.view, 12);
+        add(home, Ui.pill(this, "Practice dictation", R.drawable.ic_mic, true, v -> {
+            practicing = true;
+            refresh();
+            scroll.scrollTo(0, 0);
+        }).view, 12);
+        languageAction = Ui.pill(this, "", R.drawable.ic_globe, false,
+            v -> chooseLanguage(bengali()));
+        add(home, languageAction.view, 8);
+
+        add(home, Ui.text(this, "Keyboard tips", 18, Ui.color(this, R.color.ink), Ui.sans(true)), 24);
+        add(home, Ui.text(this, "Hold the mic while speaking, then release to finish. "
+            + "Swipe sideways to switch between letters and symbols. "
+            + "Changing the typing layout leaves your voice language unchanged.",
+            14, Ui.color(this, R.color.soft), Ui.sans(false)), 6);
+    }
+
+    @Override protected void onSaveInstanceState(Bundle out) {
+        out.putBoolean("practicing", practicing);
+        super.onSaveInstanceState(out);
+    }
+
+    @Override public void onWindowFocusChanged(boolean focused) {
+        super.onWindowFocusChanged(focused);
+        // The system keyboard picker can close without resuming the activity.
+        if (focused && home != null) refresh();
     }
 
     private TextView languageTab(String label, boolean bangla) {
@@ -353,7 +432,7 @@ public class Setup extends Activity {
         }
 
         micBody.setText(deniedForGood ? "Open Permissions, choose Microphone and allow access while using Murmur."
-            : "Allow Murmur to listen while you dictate in English or Bengali.");
+            : "Murmur uses the microphone when you start dictation. Speech is converted to text on this device. Audio is never saved or sent to a server.");
         micAction.primary(this, deniedForGood ? "Open app settings" : "Allow microphone",
             deniedForGood ? R.drawable.ic_open : R.drawable.ic_mic);
         drawSteps();
@@ -364,6 +443,27 @@ public class Setup extends Activity {
         boolean active = selected != null && selected.startsWith(getPackageName()+"/");
         pickerAction.view.setVisibility(active ? View.GONE : View.VISIBLE);
         int step = !granted ? 0 : !keyboardOn ? 1 : 2;
+        boolean showHome = step == 2 && !practicing && prefs.getBoolean(HOME, false);
+        rail.setVisibility(showHome ? View.GONE : View.VISIBLE);
+        if (showHome) {
+            for (View card : steps) card.setVisibility(View.GONE);
+            progress.setText("Home");
+            homeStatus.setText((active ? "Murmur selected" : "Murmur enabled · select to type")
+                + "\nMicrophone allowed\nVoice language · " + (bengali() ? "Bangla" : "English"));
+            selectKeyboard.view.setVisibility(active ? View.GONE : View.VISIBLE);
+            languageAction.label(bengali() ? "Switch voice to English" : "Switch voice to Bangla");
+            if (home.getVisibility() != View.VISIBLE) {
+                home.setVisibility(View.VISIBLE);
+                banner = createHomeBanner();
+                if (banner != null) add(page, banner, 32);
+            }
+            return;
+        }
+        if (banner != null) {
+            page.removeView(banner);
+            banner = null;
+        }
+        home.setVisibility(View.GONE);
         boolean done = step==2 && test.length()>0;
         progress.setText(done ? "Ready to dictate" : "Step "+(step+1)+" of 3");
         String[] labels={"Microphone","Keyboard","Try dictation"};

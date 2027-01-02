@@ -1,0 +1,19 @@
+Murmur Privacy Policy
+Android · com.fahimfahrey.murmur
+Publisher and privacy contact: Fahim Fahrey
+fahimfahrey@gmail.com
+
+Microphone and dictation
+Murmur uses your microphone when you start dictation. Speech is processed on this device to turn it into text. Murmur does not save audio recordings, upload audio or keep a transcript history. Audio buffers are temporary and are released after processing. Stopping or cancelling does not remove words already inserted.
+
+Keyboard and editing
+Murmur processes keystrokes, selections and nearby text in the active field to type, compose Bangla words and delete text. This information is handled on your device. Murmur inserts text into the app you are using. That app may save, sync or share it under its own policies. Avoid entering sensitive information into untrusted apps.
+
+Storage and sharing
+Murmur stores language, layout, theme, size and setup preferences locally in Android app storage until you clear app data or uninstall it. There is no account, advertising or analytics. Murmur has no internet permission and does not send your typing or recordings to the developer or third parties. Telegram's TinyASR models run locally.
+
+Your choices
+Revoke microphone access under Android Settings > Apps > Murmur > Permissions. Disable Murmur in keyboard settings or choose another keyboard. Clear app storage to reset preferences. Delete inserted text in the receiving app.
+
+Support
+If you email us, your email address and message are used to answer your request. Please do not include sensitive recordings or typed content. Contact fahimfahrey@gmail.com for privacy questions or deletion requests.
