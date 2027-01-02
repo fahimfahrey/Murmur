@@ -34,3 +34,18 @@ JNIEXPORT jbyteArray JNICALL Java_local_murmur_voice_VoiceKeyboard_feed(
  if(result && size)(*env)->SetByteArrayRegion(env,result,0,size,(const jbyte*)out);
  return result;
 }
+
+extern size_t murmur_avro(const unsigned char *, size_t, unsigned char *, size_t);
+JNIEXPORT jstring JNICALL Java_local_murmur_voice_VoiceKeyboard_avro(
+    JNIEnv *env, jclass cls, jstring raw) {
+    jsize len = (*env)->GetStringUTFLength(env, raw);
+    if (len > 128) return NULL;
+    const char *input = (*env)->GetStringUTFChars(env, raw, NULL);
+    if (!input) return NULL;
+    // Bengali and ASCII are BMP characters with identical UTF-8 and JNI encoding.
+    unsigned char output[2049];
+    size_t n = murmur_avro((const unsigned char *)input, len, output, sizeof output - 1);
+    (*env)->ReleaseStringUTFChars(env, raw, input);
+    output[n] = 0;
+    return (*env)->NewStringUTF(env, (const char *)output);
+}

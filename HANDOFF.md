@@ -56,3 +56,13 @@ No GitHub publication until physical phone and Windows testing. See TESTING.md f
 ## 0.5.5 preview
 
 Supersedes the earlier publication hold. Android and Linux deliver stable words to the active field using native/core incremental mode. Keep the delivery cursor across transient sentence retractions. Windows now links the LLVM unwind runtime statically. The desktop, Android and Linux packages are aligned at 0.5.5. See TESTING.md for coverage, including the Wine and emulation limits. Native Windows, physical phone and graphical Linux checks remain open.
+
+## Android 0.5.6 local keyboard build
+
+VoiceKeyboard, SwipePanel, Palette, ThemeEditor, SizeEditor, Setup, Android bridge and native/core now support typed input and local appearance settings. The Android-only dependency rupantor supplies Avro phonetics. Voice language stays independent. No Ridmik source or dictionary is bundled. Check native/android/licenses and THIRD-PARTY-NOTICES.md for attribution.
+
+Use MURMUR_APK="$PWD/target/installer/Murmur-0.5.6.apk" sh native/android/build.sh to keep the old release artifact intact. The APK is locally signed. Android-only preview approved for publication.
+
+Android 15 ARM64 emulator checks included Settings search, English Shift, Probhat, Avro composition and correction, word deletion, space, multiline return, both swipe directions, theme drag and drop, RGB sliders, size adjustments and reset, and mic start/stop. Tested compact and standard portrait plus landscape during iteration. Shared core tests passed (15). Outstanding checks include physical hardware, varied editor composing-span handling and direct Ridmik comparisons.
+
+Waveform follow-up: VoiceKeyboard, ThemeEditor and SizeEditor use one mirrored Waveform with a mic-width gap. Android 15 emulator verified idle, recording and both previews. APK v2/v3 signing passed.

@@ -33,3 +33,13 @@ Record the OS, hardware model, build checksum, editor and pass or failure for ea
 With Accessibility enabled, open Voice & text → Privacy → Run typing check and leave the temporary editor focused. It should show “Murmur ” before “123” and then close. An exact combined string without the intermediate state does not pass. The check uses the installed writer and a separate Cocoa process. It does not test the microphone, web editors or physical hotkeys.
 
 For the end-to-end path select Dictation and Raw. In a blank editable field with no selection, trigger the configured shortcut and speak a sentence long enough for a stable prefix. Check partial text before stopping, then check for a single final suffix. Repeat with a field switch, a real keyboard edit and a non-sensitive password-field fixture. No subsequent words should reach the new field.
+
+### Android keyboard 0.5.6
+- In Setup's test field tap English, Shift, h, i. Expect Hi. Double-tap Shift for caps lock. Tap it again to release.
+- Select Avro and type ami. Expect আমি. Backspace and retype i. Finish with space, then type bangla and expect বাংলা. Move the cursor before typing a second word and check that the first stays intact.
+- Select Probhat and type the keys corresponding to b, a, Shift+l, l, a on QWERTY. Expect বাংলা. Hold the first or last digit for ZWJ or ZWNJ. Shift and hold the last digit for ॥.
+- Swipe in either direction to toggle symbols and the last letter layout. Check a short drag never changes layouts. Try all digits, punctuation, delete word and delete sentence.
+- Use Return in a multiline field. Use Search in Android Settings, and check an ordinary text field declines Search without submitting.
+- In Theme long-press a swatch and drag to Waveform, select Mic circle and adjust RGB. Apply, reopen and check persistence. Cancel other changes. Select Jade to restore default colors.
+- Under Size change row height, width, mic dimensions, symbol, wave height, text and spacing. Apply. Check navigation bar clearance after rotation. Reset then Apply.
+- With microphone permission denied, verify ordinary text entry. Re-enable permission and test tap/hold speech, focus loss and cancellation. Password and numeric fields stay blocked.

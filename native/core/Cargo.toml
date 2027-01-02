@@ -14,3 +14,6 @@ unicode-segmentation = "1.12"
 [profile.release]
 opt-level=3
 [workspace]
+
+[target.'cfg(target_os = "android")'.dependencies]
+rupantor = "=0.3.0"

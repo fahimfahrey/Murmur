@@ -256,3 +256,26 @@ mod linux {
 #[path = "../../../src/rules.rs"]
 mod rules;
 mod stream;
+
+// Android sends bounded ASCII phonetic sequences. Keep the grammar off the
+// speech worker and initialize it only on the first Avro keystroke.
+#[cfg(target_os = "android")]
+#[unsafe(no_mangle)]
+unsafe extern "C" fn murmur_avro(input: *const u8, len: usize, out: *mut u8, cap: usize) -> usize {
+    thread_local! {
+        static AVRO: rupantor::avro::AvroPhonetic = rupantor::avro::AvroPhonetic::new();
+    }
+    if input.is_null() || out.is_null() || len > 128 {
+        return 0;
+    }
+    let raw = unsafe { std::slice::from_raw_parts(input, len) };
+    if !raw.is_ascii() {
+        return 0;
+    }
+    let result = AVRO.with(|parser| parser.convert(std::str::from_utf8(raw).unwrap()));
+    if result.len() > cap {
+        return 0;
+    }
+    unsafe { std::ptr::copy_nonoverlapping(result.as_ptr(), out, result.len()) };
+    result.len()
+}

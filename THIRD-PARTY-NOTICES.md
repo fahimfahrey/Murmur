@@ -262,3 +262,8 @@ limitations under the License.
 ## Native previews
 
 The Android and iOS targets include Noto Serif Bengali Regular from @expo-google-fonts/noto-serif-bengali 0.4.4. Copyright 2022 The Noto Project Authors. See native/ios/App/FontLicense.txt for the SIL Open Font License 1.1. Mobile and Linux packages use the same unmodified offline model data described above.
+
+Android keyboard
+- Avro Phonetic via unmodified rupantor 0.3.0 by Muhammad Mominul Huque (MPL-2.0). Corresponding source https://crates.io/crates/rupantor/0.3.0/download and license native/android/licenses/MPL-2.0.txt.
+- stringplus 0.1.0 (MIT), see native/android/licenses/stringplus.txt. Both licenses are included in APK assets.
+- Probhat base and Shift key positions follow xkeyboard-config in(ben_probhat), https://gitlab.freedesktop.org/xkeyboard-config/xkeyboard-config/-/blob/master/symbols/in

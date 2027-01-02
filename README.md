@@ -10,14 +10,14 @@ Stable words appear in the active editor as you speak. Short phrases or slower d
 
 ## Download
 
-Get the latest files from [Releases](https://github.com/fahimfahrey/Murmur/releases/tag/v0.5.5):
+Get the latest files from [Releases](https://github.com/fahimfahrey/Murmur/releases):
 
 | Platform | File | Needs |
 |---|---|---|
 | Mac (Apple silicon) | `Murmur-arm64-full.zip` | macOS 13 or later |
 | Windows (x64) | `Murmur-Setup.exe` | Windows 10 or later, WebView2 |
 | Linux (amd64 / arm64) | `murmur-amd64.deb` / `murmur-arm64.deb` | Debian/Ubuntu with IBus |
-| Android (ARM64) | `Murmur-preview.apk` | Android 8 or later |
+| Android (ARM64) | `Murmur-0.5.6.apk` | Android 8 or later |
 
 Check each file against `SHA256SUMS.txt` before you install.
 
@@ -42,13 +42,14 @@ Check each file against `SHA256SUMS.txt` before you install.
 4. Remove the `murmur-ibus` package to uninstall.
 
 **Android**
-1. Copy `Murmur-preview.apk` to an ARM64 phone and open it. Allow your file manager to install unknown apps if asked. Revoke that permission after testing.
+1. Copy `Murmur-0.5.6.apk` to an ARM64 phone and open it. Allow your file manager to install unknown apps if asked. Revoke that permission after testing.
 2. Open Murmur and follow the three steps: **Allow the microphone**, **Enable the keyboard**, **Try dictation**.
 3. Choose English or বাংলা on the setup screen. The keyboard keeps this choice.
 4. Pick Murmur in the keyboard picker. Tap **Speak**, then **Stop**, or hold **Speak** to record. Use the keys for **Backspace**, **Space**, **Delete word**, **Delete sentence**, punctuation (including দাড়ি `।`) and numbers.
-5. To uninstall, switch to your original keyboard and remove Murmur.
+5. Use **Size** or **Theme** in Murmur to customize the keyboard. Tap English, Avro or Probhat to type. Swipe horizontally to switch between letters and symbols.
+6. To uninstall, switch to your original keyboard and remove Murmur.
 
-<img src="assets/murmur-android-keyboard.jpg" alt="Murmur keyboard on Android with Speak, Backspace, Delete word, Delete sentence, punctuation and number keys" width="240">
+<img src="assets/murmur-android-keyboard.png" alt="Murmur keyboard on Android with Speak, Backspace, Delete word, Delete sentence, punctuation and number keys" width="240">
 
 ## Permissions
 
@@ -104,14 +105,14 @@ Run `cargo test --locked --offline` after a desktop build. Rebuilding on macOS m
 
 ## ডাউনলোড
 
-সর্বশেষ ফাইল [Releases](https://github.com/fahimfahrey/Murmur/releases/tag/v0.5.5) পাতা থেকে নিন।
+সর্বশেষ ফাইল [Releases](https://github.com/fahimfahrey/Murmur/releases) পাতা থেকে নিন।
 
 | প্ল্যাটফর্ম | ফাইল | প্রয়োজন |
 |---|---|---|
 | ম্যাক (Apple silicon) | `Murmur-arm64-full.zip` | macOS 13 বা নতুন |
 | উইন্ডোজ (x64) | `Murmur-Setup.exe` | Windows 10 বা নতুন, WebView2 |
 | লিনাক্স (amd64 / arm64) | `murmur-amd64.deb` / `murmur-arm64.deb` | IBus সহ Debian/Ubuntu |
-| অ্যান্ড্রয়েড (ARM64) | `Murmur-preview.apk` | Android 8 বা নতুন |
+| অ্যান্ড্রয়েড (ARM64) | `Murmur-0.5.6.apk` | Android 8 বা নতুন |
 
 ইনস্টলের আগে ফাইলের হ্যাশ `SHA256SUMS.txt`-এর সাথে মিলিয়ে নিন।
 
@@ -136,13 +137,14 @@ Run `cargo test --locked --offline` after a desktop build. Rebuilding on macOS m
 4. `murmur-ibus` প্যাকেজ মুছে আনইনস্টল করুন।
 
 **অ্যান্ড্রয়েড**
-1. `Murmur-preview.apk` ফোনে নিয়ে খুলুন। দরকার হলে ফাইল ম্যানেজারকে অ্যাপ ইনস্টলের অনুমতি দিন। পরে সেই অনুমতি বন্ধ করুন।
+1. `Murmur-0.5.6.apk` ফোনে নিয়ে খুলুন। দরকার হলে ফাইল ম্যানেজারকে অ্যাপ ইনস্টলের অনুমতি দিন। পরে সেই অনুমতি বন্ধ করুন।
 2. মর্মর খুলে তিনটি ধাপ শেষ করুন: **মাইক্রোফোন অনুমতি**, **কিবোর্ড চালু**, **ডিকটেশন পরীক্ষা**।
 3. সেটআপ স্ক্রিনে ইংরেজি বা বাংলা বাছুন। কিবোর্ড এই বাছাই মনে রাখে।
 4. কিবোর্ড পিকার থেকে মর্মর বাছুন। **Speak** চাপুন, তারপর **Stop**, অথবা **Speak** চেপে ধরে কথা বলুন। **Backspace**, **Space**, **Delete word**, **Delete sentence**, যতিচিহ্ন (দাড়ি `।` সহ) ও সংখ্যার কী আছে।
-5. আনইনস্টল করতে আগের কিবোর্ডে ফিরে গিয়ে মর্মর মুছে ফেলুন।
+5. **Size** ও **Theme** থেকে কিবোর্ড সাজান। ইংরেজি, অভ্র বা প্রভাত বেছে নিন। অক্ষর ও চিহ্নের মধ্যে বদলাতে ডানে বা বামে সোয়াইপ করুন।
+6. আনইনস্টল করতে আগের কিবোর্ডে ফিরে গিয়ে মর্মর মুছে ফেলুন।
 
-<img src="assets/murmur-android-keyboard.jpg" alt="অ্যান্ড্রয়েডে মর্মর কিবোর্ড" width="240">
+<img src="assets/murmur-android-keyboard.png" alt="অ্যান্ড্রয়েডে মর্মর কিবোর্ড" width="240">
 
 ## অনুমতি
 

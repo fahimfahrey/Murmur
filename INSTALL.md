@@ -4,7 +4,7 @@ These are preview packages. Windows was tested under Wine. Native Windows valida
 
 ## Android • 64-bit ARM, Android 8 or later
 
-1. Transfer **Murmur-preview.apk** to an ARM64 device. This is a locally debug-signed build. Check its SHA-256 against the provided list. Android may ask you to allow your chosen file manager to install this APK. Revoke that permission after testing.
+1. Transfer **Murmur-0.5.6.apk** to an ARM64 device. This is a locally debug-signed build. Check its SHA-256 against the provided list. Android may ask you to allow your chosen file manager to install this APK. Revoke that permission after testing.
 2. Open Murmur. The setup screen shows three steps with live status: **Allow the microphone**, **Enable the keyboard**, and **Try dictation**. Complete the visible step and return to Murmur. Completed steps are skipped. If microphone access was denied for good, the button opens the phone's app settings instead.
 3. Choose the dictation language with the **English / বাংলা** switch on the setup screen. Murmur keeps this choice for the keyboard.
 4. Tap the **Try it here** field, open the keyboard picker and select Murmur. The keyboard shows a status line, a live wave, and a round **Speak** key with **Backspace** and **Space** beside it. Tap **Speak**, then **Stop** to finish. Or hold **Speak** for at least 300 ms and release. The timer shows the length of the recording. Each recording stops at 60 seconds. Stable words appear directly in the field. Stop to finish the last phrase. Below the microphone are **Delete word** and **Delete sentence** keys, then two rows of punctuation (including Bangla dari) and a number row. Choose the language on the setup screen; the keyboard has no language switch or keyboard picker key.

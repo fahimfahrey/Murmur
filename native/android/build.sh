@@ -11,6 +11,7 @@ mkdir -p ../../target/installer
 mkdir -p "$out/classes" "$out/assets" "$out/lib/arm64-v8a"
 cargo rustc --manifest-path ../core/Cargo.toml --release --locked --target aarch64-linux-android --crate-type staticlib
 "$ndk/toolchains/llvm/prebuilt/$host/bin/aarch64-linux-android26-clang" -shared -fPIC -Wl,-z,max-page-size=16384 -Wl,--no-undefined -o "$out/lib/arm64-v8a/libvoice.so" bridge.c ../core/target/aarch64-linux-android/release/libmurmur_core.a -landroid -ldl -lm -llog
+cp licenses/*.txt "$out/assets/"
 cp ../ios/App/NotoSerifBengali.ttf ../../assets/Noto-OFL.txt "$out/assets/"
 cp ../../models/bn.tzf ../../models/en-ru-uk.tzf ../../models/silero_vad.onnx ../../LICENSE ../../THIRD-PARTY-NOTICES.md "$out/assets/"
 "$bt/aapt2" compile --dir res -o "$out/res.zip"
@@ -23,6 +24,6 @@ ks=../../target/murmur-preview.jks
 if ! test -f "$ks"; then
  keytool -genkeypair -keystore "$ks" -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 365 -storepass android -keypass android -dname "CN=Android Debug,O=Murmur Preview,C=BD"
 fi
-apk=../../target/installer/Murmur-preview.apk
+apk=${MURMUR_APK:-../../target/installer/Murmur-preview.apk}
 "$bt/apksigner" sign --ks "$ks" --ks-pass pass:android --out "$apk" "$out/aligned.apk"
 "$bt/apksigner" verify --verbose "$apk"

@@ -1,5 +1,8 @@
 package local.murmur.voice;
 
+import static local.murmur.voice.Palette.*;
+import static local.murmur.voice.SizeEditor.*;
+
 import android.Manifest;
 import android.content.Intent;
 import android.content.SharedPreferences;
@@ -25,6 +28,7 @@ import android.view.inputmethod.InputConnection;
 import android.view.inputmethod.InputMethodManager;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
+import android.widget.FrameLayout;
 import android.widget.TextView;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
@@ -41,7 +45,8 @@ public final class VoiceKeyboard extends InputMethodService {
     private static native void resetStream();
     private final ExecutorService captureThread = Executors.newSingleThreadExecutor();
 
-    private static final int INK = 0xFFDDF8E8;
+    private int[] colors, sizes;
+    private int insetLeft, insetRight, insetBottom;
 
     private final ExecutorService queue = Executors.newSingleThreadExecutor();
     private final Handler main = new Handler(Looper.getMainLooper());
@@ -100,8 +105,21 @@ public final class VoiceKeyboard extends InputMethodService {
         super.onCreate();
         prefs = getSharedPreferences("murmur", MODE_PRIVATE);
         bengali = prefs.getBoolean("bn", true);
+        colors = Palette.read(prefs);
+        sizes = readSizes(prefs);
         // The setup screen can change the language while this keyboard is open.
         prefListener = (shared, key) -> {
+            if (Palette.PREF.equals(key) || PREF_SIZE.equals(key)) {
+                main.post(() -> {
+                    colors = Palette.read(shared);
+                    sizes = readSizes(shared);
+                    if (deck != null) {
+                        stylePanel();
+                        drawKeys();
+                    }
+                });
+                return;
+            }
             if (!"bn".equals(key)) return;
             main.post(() -> {
                 bengali = shared.getBoolean("bn", true);
@@ -119,74 +137,63 @@ public final class VoiceKeyboard extends InputMethodService {
 
         LinearLayout panel = new LinearLayout(this);
         panel.setOrientation(LinearLayout.VERTICAL);
-        panel.setBackgroundResource(R.drawable.bg_panel);
-        final int side = dp(14);
-        final int topPad = dp(8);
-        final int baseBottom = dp(10);
-        panel.setPadding(side, topPad, side, baseBottom);
+        panel.setBackground(Ui.round(colors[PANEL], 22, this));
+        final boolean compact = getResources().getConfiguration().screenHeightDp < 450;
         panel.setOnApplyWindowInsetsListener((view, insets) -> {
-            int bottom;
             if (Build.VERSION.SDK_INT >= 30) {
-                bottom = insets.getInsets(WindowInsets.Type.systemBars()).bottom;
+                int mask = WindowInsets.Type.navigationBars() | WindowInsets.Type.displayCutout();
+                android.graphics.Insets bars = insets.getInsetsIgnoringVisibility(mask);
+                // Android may consume navigation insets before dispatch to the IME.
+                android.graphics.Insets display = getSystemService(android.view.WindowManager.class)
+                    .getCurrentWindowMetrics().getWindowInsets().getInsetsIgnoringVisibility(mask);
+                insetLeft = Math.max(bars.left, display.left);
+                insetRight = Math.max(bars.right, display.right);
+                insetBottom = Math.max(bars.bottom, display.bottom);
             } else {
-                bottom = insets.getSystemWindowInsetBottom();
+                insetBottom = insets.getSystemWindowInsetBottom();
             }
-            view.setPadding(side, topPad, side, Math.max(baseBottom, bottom + dp(6)));
+            padPanel();
             return insets;
         });
         root = panel;
 
         LinearLayout header = new LinearLayout(this);
         header.setOrientation(LinearLayout.HORIZONTAL);
-        header.setGravity(Gravity.CENTER_VERTICAL);
-        status = Ui.text(this, "", 13.5f, INK, Ui.sans(true));
+        header.setGravity(Gravity.CENTER);
+        status = Ui.text(this, "", 13.5f, contrast(colors[PANEL]), Ui.sans(true));
+        status.setGravity(Gravity.CENTER);
         status.setSingleLine(true);
         status.setEllipsize(android.text.TextUtils.TruncateAt.START);
         header.addView(status, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
 
         timer = Ui.text(this, "0:00", 13, 0xFFFFD9B8, Ui.sans(true));
         timer.setVisibility(View.GONE);
-        LinearLayout.LayoutParams timerParams = new LinearLayout.LayoutParams(
-            LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
-        timerParams.setMarginStart(dp(8));
-        header.addView(timer, timerParams);
-
         openApp = Ui.text(this, "Open Murmur", 12.5f, 0xFF173029, Ui.sans(true));
         openApp.setGravity(Gravity.CENTER);
         openApp.setPadding(dp(11), dp(6), dp(11), dp(6));
-        openApp.setBackground(Ui.ripple(Ui.round(0xFFFFB67C, 12, this), 0x33FFFFFF));
+        openApp.setBackground(Ui.ripple(Ui.round(0xFFFFB67C, 12, this), colors[PRESS]));
         openApp.setClickable(true);
         openApp.setFocusable(true);
         openApp.setVisibility(View.GONE);
         openApp.setOnClickListener(view -> openSetup());
-        LinearLayout.LayoutParams openParams = new LinearLayout.LayoutParams(
-            LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
-        openParams.setMarginStart(dp(8));
-        header.addView(openApp, openParams);
         panel.addView(header);
+        if (compact) status.setVisibility(View.GONE);
+        header.addView(timer);
+        header.addView(openApp);
 
         Waveform waveform = new Waveform(this);
         waveform.setBarColor(0xFFB9F77D);
-        LinearLayout.LayoutParams waveParams = new LinearLayout.LayoutParams(
-            LinearLayout.LayoutParams.MATCH_PARENT, dp(34));
-        waveParams.topMargin = dp(1);
-        panel.addView(waveform, waveParams);
-        wave = waveform;
-
-        LinearLayout controls = new LinearLayout(this);
-        controls.setOrientation(LinearLayout.HORIZONTAL);
-        controls.setGravity(Gravity.CENTER_VERTICAL);
+        FrameLayout controls = new FrameLayout(this);
         LinearLayout.LayoutParams controlsParams = new LinearLayout.LayoutParams(
             LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
         controlsParams.topMargin = dp(3);
         panel.addView(controls, controlsParams);
 
-        TextView back = key("\u232b", "Delete one character", false, this::backspace);
-        controls.addView(back, keyParams(1f, 46));
-
+        controls.addView(waveform, new FrameLayout.LayoutParams(-1, dp(32), Gravity.CENTER));
+        wave = waveform;
         mic = new ImageView(this);
-        mic.setScaleType(ImageView.ScaleType.CENTER_INSIDE);
-        mic.setPadding(dp(17), dp(17), dp(17), dp(17));
+        mic.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        mic.setPadding(dp(8), dp(8), dp(8), dp(8));
         mic.setClickable(true);
         mic.setFocusable(true);
         mic.setElevation(dp(3));
@@ -195,47 +202,244 @@ public final class VoiceKeyboard extends InputMethodService {
             else if (!busy) start();
         });
         mic.setOnTouchListener((view, event) -> touchMic(view, event));
-        LinearLayout.LayoutParams micParams = new LinearLayout.LayoutParams(dp(58), dp(58));
-        micParams.setMarginStart(dp(8));
-        micParams.setMarginEnd(dp(8));
-        controls.addView(mic, micParams);
+        controls.addView(mic, new FrameLayout.LayoutParams(dp(50), dp(50), Gravity.CENTER));
 
-        TextView space = key("Space", "Insert a space", false, () -> insertText(" "));
-        controls.addView(space, keyParams(1.6f, 46));
-
-        LinearLayout edits = new LinearLayout(this);
-        edits.setOrientation(LinearLayout.HORIZONTAL);
-        LinearLayout.LayoutParams editsParams = new LinearLayout.LayoutParams(
-            LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
-        editsParams.topMargin = dp(4);
-        panel.addView(edits, editsParams);
-        TextView word = key("Delete word", "Delete one word", false, this::deleteWord);
-        edits.addView(word, keyParams(1f, 36));
-        TextView sentence = key("Delete sentence", "Delete one sentence", false, this::deleteSentence);
-        edits.addView(sentence, keyParams(1f, 36));
-
-        String[] symbolsA = {".", ",", "\u0964", "?", "!", ":", ";", "-", "(", ")"};
-        String[] symbolsB = {"{", "}", "|", "\"", "'", "@", "#", "/", "*", "="};
-        String[] digits = {"0", "1", "2", "3", "4", "5", "6", "7", "8", "9"};
-        addKeyRow(panel, symbolsA, 4);
-        addKeyRow(panel, symbolsB, 4);
-        addKeyRow(panel, digits, 4);
-
-        ready();
+        deck = new SwipePanel(this, direction -> switchTo(mode == 0 ? letters : 0, direction));
+        panel.addView(deck);
+        letters = Math.max(1, Math.min(3, prefs.getInt("letters", 1)));
+        mode = prefs.getBoolean("symbols", true) ? 0 : letters;
+        stylePanel();
+        drawKeys();
         return panel;
+    }
+
+    private void padPanel() {
+        int width = getResources().getConfiguration().screenWidthDp;
+        int margin = dp(5 + Math.min(Math.max(0, width - 288), width * (100 - sizes[WIDTH]) / 100) / 2);
+        root.setPadding(insetLeft + margin, dp(getResources().getConfiguration().screenHeightDp < 450 ? 2 : 8),
+            insetRight + margin, Math.max(dp(10), insetBottom + dp(6)));
+    }
+
+    private void stylePanel() {
+        padPanel();
+        int height = getResources().getConfiguration().screenHeightDp;
+        int w = sizes[MIC_W], h = Math.min(sizes[MIC_H], height < 450 ? 40 : height < 600 ? 56 : 84);
+        int icon = Math.min(sizes[ICON], h - 6);
+        mic.getLayoutParams().width = dp(w);
+        mic.getLayoutParams().height = dp(h);
+        int x = dp((w-icon)/2), y = dp((h-icon)/2);
+        mic.setPadding(x,y,x,y);
+        wave.surroundMic(dp(w));
+        wave.getLayoutParams().height = dp(Math.min(sizes[BAR], h));
+        root.requestLayout();
+        root.setBackground(Ui.round(colors[PANEL], 22, this));
+        wave.setBarColor(colors[WAVE]);
+        timer.setTextColor(contrast(colors[PANEL]));
+    }
+
+    private static native String avro(String raw);
+    private static final String[] NAMES = {"123", "English", "Avro", "Probhat"};
+    private static final String[][] PROBHAT = {
+        {"১২৩৪৫৬৭৮৯০", "দূীরটএুিওপেো", "াসডতগহজকল;'", "য়শচআবনম,।্"},
+        {"!@#৳%^ঞৎ()", "ধঊঈড়ঠঐউইঔফৈৌ", "অষঢথঘঃঝখং:\"", "যঢ়ছঋভণঙৃঁ?"}
+    };
+    private SwipePanel deck;
+    private int mode, letters;
+    private boolean shift, locked;
+    private long lastShift;
+    private ImageView shiftKey;
+    private final List<TextView> characters = new ArrayList<>();
+    private String raw = "";
+
+    private void finishWord() {
+        if (raw.isEmpty()) return;
+        raw = "";
+        InputConnection ic = getCurrentInputConnection();
+        if (ic != null) ic.finishComposingText();
+    }
+
+    private void compose(String next) {
+        InputConnection ic = getCurrentInputConnection();
+        if (!canEdit() || ic == null) return;
+        String text = next.isEmpty() ? "" : avro(next);
+        if (text == null) return;
+        raw = next;
+        if (next.isEmpty()) ic.commitText("", 1);
+        else if (!ic.setComposingText(text, 1)) {
+            raw = "";
+            ic.commitText(text, 1);
+        }
+    }
+
+    private void type(String value) {
+        if (!canEdit()) return;
+        if (mode == 2 && !value.equals(" ")) {
+            if (raw.length() >= 128) finishWord();
+            compose(raw + value);
+        } else insertText(value);
+        lastShift = 0;
+        if (shift && !locked) {
+            shift = false;
+            refreshLabels();
+        }
+    }
+
+    private void switchTo(int next, int direction) {
+        if (busy || mode == next) return;
+        finishWord();
+        shift = locked = false;
+        lastShift = 0;
+        mode = next;
+        if (mode != 0) letters = mode;
+        prefs.edit().putInt("letters", letters).putBoolean("symbols", mode == 0).apply();
+        drawKeys();
+        deck.setTranslationX(dp(22) * direction);
+        deck.setAlpha(.65f);
+        deck.animate().translationX(0).alpha(1).setDuration(130).start();
+    }
+
+    private LinearLayout row(int height) {
+        LinearLayout row = new LinearLayout(this);
+        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(-1, dp(height));
+        params.topMargin = dp(3);
+        deck.addView(row, params);
+        return row;
+    }
+
+    private void icon(LinearLayout row, int image, String name, float weight, Runnable action) {
+        ImageView button = new ImageView(this);
+        button.setImageResource(image);
+        button.setScaleType(ImageView.ScaleType.CENTER_INSIDE);
+        if (image == R.drawable.key_shift) shiftKey = button;
+        button.setContentDescription(name);
+        button.setTooltipText(name);
+        button.setFocusable(true);
+        int bg = colors[ACTION];
+        button.setColorFilter(colors[LETTER]);
+        button.setBackground(Ui.ripple(Ui.round(bg, 10, this), colors[PRESS]));
+        button.setOnClickListener(v -> {
+            v.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP);
+            action.run();
+        });
+        tapKeys.add(button);
+        row.addView(button, keyParams(weight));
+    }
+
+    private String[] layout() {
+        if (mode == 0) return new String[]{".,।?!:;-()", "{}|\"'@#/*=", "0123456789", "[]+_%&$<>~"};
+        if (mode == 3) return PROBHAT[shift ? 1 : 0];
+        return new String[]{shift ? "!@#$%^&*()" : "1234567890", "qwertyuiop",
+            mode == 2 ? "asdfghjkl:" : "asdfghjkl", mode == 2 ? "zxcvbnm`,." : "zxcvbnm,."};
+    }
+
+    private void refreshLabels() {
+        int slot = 0;
+        for (String line : layout()) {
+            String labels = shift ? line.toUpperCase(Locale.ROOT) : line;
+            for (int i = 0; i < labels.length(); i++) {
+                TextView k = characters.get(slot++);
+                String ch = labels.substring(i, i + 1);
+                k.setTag(ch);
+                String hint = "";
+                if (mode == 3 && slot == 1) hint = shift ? ", hold for tilde" : ", hold for joiner";
+                if (mode == 3 && slot == 10) hint = shift ? ", hold for double danda" : ", hold for non-joiner";
+                k.setContentDescription(ch + hint);
+                k.setTypeface(ch.charAt(0) >= 0x0964 ? Ui.bengali(this) : Ui.sans(true));
+                int kind = Character.getType(ch.charAt(0));
+                k.setText(kind == Character.COMBINING_SPACING_MARK || kind == Character.NON_SPACING_MARK ? "◌" + ch : ch);
+            }
+        }
+        if (shiftKey != null) {
+            shiftKey.setContentDescription(locked ? "Caps lock" : "Shift");
+            shiftKey.setSelected(shift);
+            shiftKey.setColorFilter(shift ? contrast(locked ? 0xFFFFB67C : colors[ACCENT]) : colors[LETTER]);
+            int bg = locked ? 0xFFFFB67C : shift ? colors[ACCENT] : colors[ACTION];
+            shiftKey.setBackground(Ui.ripple(Ui.round(bg, 10, this), colors[PRESS]));
+        }
+    }
+
+    private void drawKeys() {
+        deck.removeAllViews();
+        tapKeys.clear();
+        int height = getResources().getConfiguration().screenHeightDp;
+        int h = Math.min(sizes[HEIGHT], Math.max(28, (height - 110 - sizes[MIC_H]) / 9));
+        LinearLayout tabs = row(Math.min(38, h));
+        for (int i = 0; i < NAMES.length; i++) {
+            final int index = i;
+            TextView tab = key(NAMES[i], i == 0 ? "Numbers and symbols" : NAMES[i], false,
+                () -> switchTo(index, Integer.compare(index, mode)));
+            tab.setTextSize(13);
+            tab.setSelected(i == mode);
+            tab.setBackground(Ui.ripple(Ui.round(i == mode ? colors[ACCENT] : 0, 18, this), colors[PRESS]));
+            tab.setTextColor(i == mode ? contrast(colors[ACCENT]) : contrast(colors[PANEL]));
+            tabs.addView(tab, keyParams(1));
+        }
+        characters.clear();
+        shiftKey = null;
+        for (String line : layout()) {
+            LinearLayout keys = row(h);
+            for (int i = 0; i < line.length(); i++) {
+                int slot = characters.size();
+                TextView k = key("", "", false, () -> type((String) characters.get(slot).getTag()));
+                k.setPadding(0,0,0,0);
+                k.setTextSize(sizes[FONT]);
+                k.setAutoSizeTextTypeUniformWithConfiguration(11, sizes[FONT], 1, android.util.TypedValue.COMPLEX_UNIT_SP);
+                if (mode == 3) {
+                    // Probhat's desktop grave and backslash keys are on the outer
+                    // ends of the number row on phones, including their Shift forms.
+                    if (slot == 0 || slot == 9) {
+                        k.setOnLongClickListener(view -> {
+                            if (!canEdit()) return false;
+                            type(slot == 0 ? (shift ? "~" : "\u200D") : (shift ? "॥" : "\u200C"));
+                            return true;
+                        });
+                    }
+                }
+                characters.add(k);
+                keys.addView(k, keyParams(1));
+            }
+        }
+        LinearLayout actions = row(h);
+        if (mode != 0) icon(actions, R.drawable.key_shift, locked ? "Caps lock" : "Shift", 1, () -> {
+            long now = SystemClock.uptimeMillis();
+            locked = shift && !locked && now - lastShift < 400;
+            shift = locked || !shift;
+            lastShift = now;
+            refreshLabels();
+        });
+        icon(actions, R.drawable.key_word, "Delete word", 1, () -> { finishWord(); deleteWord(); });
+        icon(actions, R.drawable.key_sentence, "Delete sentence", 1, () -> { finishWord(); deleteSentence(); });
+        icon(actions, R.drawable.key_space, "Space", 1.9f, () -> type(" "));
+        icon(actions, R.drawable.key_erase, "Backspace", 1, this::backspace);
+        icon(actions, R.drawable.key_search, "Search", 1, () -> {
+            finishWord();
+            EditorInfo info = getCurrentInputEditorInfo();
+            if (canEdit() && info != null && (info.imeOptions & EditorInfo.IME_MASK_ACTION) == EditorInfo.IME_ACTION_SEARCH)
+                getCurrentInputConnection().performEditorAction(EditorInfo.IME_ACTION_SEARCH);
+            else android.widget.Toast.makeText(this, "This field has no search action", android.widget.Toast.LENGTH_SHORT).show();
+        });
+        icon(actions, R.drawable.key_enter, "Enter", 1, () -> {
+            finishWord();
+            if (!canEdit()) return;
+            if ((getCurrentInputEditorInfo().inputType & InputType.TYPE_TEXT_FLAG_MULTI_LINE) != 0)
+                insertText("\n");
+            else sendDownUpKeyEvents(KeyEvent.KEYCODE_ENTER);
+        });
+        refreshLabels();
+        ready();
     }
 
     private TextView key(String label, String description, boolean banglaFace, Runnable action) {
         TextView key = new TextView(this);
         key.setText(label);
         key.setTextSize(16);
-        key.setTextColor(Ui.color(this, R.color.key_ink));
+        key.setTextColor(colors[LETTER]);
         key.setTypeface(banglaFace ? Ui.bengali(this) : Ui.sans(true));
         key.setGravity(Gravity.CENTER);
         key.setSingleLine(true);
         key.setMinHeight(0);
         key.setPadding(dp(4), dp(4), dp(4), dp(4));
-        key.setBackground(Ui.ripple(Ui.round(Ui.color(this, R.color.key_bg), 11, this), 0x33FFFFFF));
+        key.setBackground(Ui.ripple(Ui.round(colors[KEY], 11, this), colors[PRESS]));
         key.setClickable(true);
         key.setFocusable(true);
         key.setContentDescription(description);
@@ -248,25 +452,12 @@ public final class VoiceKeyboard extends InputMethodService {
         return key;
     }
 
-    private LinearLayout.LayoutParams keyParams(float weight, int heightDp) {
-        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(0, dp(heightDp), weight);
-        params.setMarginStart(dp(2));
-        params.setMarginEnd(dp(2));
+    private LinearLayout.LayoutParams keyParams(float weight) {
+        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(0, -1, weight);
+        int gap = dp(Math.min(sizes[GAP], getResources().getConfiguration().screenWidthDp < 360 ? 2 : 4));
+        params.setMarginStart(gap);
+        params.setMarginEnd(gap);
         return params;
-    }
-
-    private void addKeyRow(LinearLayout panel, String[] labels, int topDp) {
-        LinearLayout row = new LinearLayout(this);
-        row.setOrientation(LinearLayout.HORIZONTAL);
-        LinearLayout.LayoutParams rowParams = new LinearLayout.LayoutParams(
-            LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
-        rowParams.topMargin = dp(topDp);
-        panel.addView(row, rowParams);
-        for (String label : labels) {
-            boolean bangla = "\u0964".equals(label);
-            TextView key = key(label, "Insert " + label, bangla, () -> insertText(label));
-            row.addView(key, keyParams(1f, 36));
-        }
     }
 
     private boolean canEdit() {
@@ -274,6 +465,7 @@ public final class VoiceKeyboard extends InputMethodService {
     }
 
     private void insertText(String value) {
+        finishWord();
         if (!canEdit()) return;
         InputConnection target = getCurrentInputConnection();
         if (target != null) target.commitText(value, 1);
@@ -293,6 +485,7 @@ public final class VoiceKeyboard extends InputMethodService {
 
     /** Delete one character, keeping trailing Bangla marks attached. */
     private void backspace() {
+        if (!raw.isEmpty()) { compose(raw.substring(0, raw.length() - 1)); return; }
         if (!canEdit()) return;
         InputConnection target = getCurrentInputConnection();
         if (target == null) return;
@@ -411,9 +604,9 @@ public final class VoiceKeyboard extends InputMethodService {
             mic.setColorFilter(0xFFB5CEC4, PorterDuff.Mode.SRC_IN);
             mic.setContentDescription("Transcribing");
         } else if (!blocked && !missing) {
-            mic.setBackground(Ui.oval(0xFFB9F77D));
+            mic.setBackground(Ui.oval(colors[DISC]));
             mic.setImageResource(R.drawable.ic_mic);
-            mic.setColorFilter(0xFF0A352F, PorterDuff.Mode.SRC_IN);
+            mic.setColorFilter(colors[MIC], PorterDuff.Mode.SRC_IN);
             mic.setContentDescription("Speak");
         } else {
             mic.setBackground(Ui.oval(0xFF2A4C45));
@@ -427,7 +620,7 @@ public final class VoiceKeyboard extends InputMethodService {
         if (root == null || status == null) return;
         boolean missing = missingPermission();
         boolean usable = !blocked && !missing;
-        boolean keysOn = usable && !busy;
+        boolean keysOn = !blocked && !busy;
         for (View key : tapKeys) {
             key.setEnabled(keysOn);
             key.setAlpha(keysOn ? 1f : 0.45f);
@@ -444,17 +637,19 @@ public final class VoiceKeyboard extends InputMethodService {
         if (wave != null) wave.setActive(listening);
         paintMic();
         status.setTypeface(Ui.sans(true));
-        status.setTextColor(INK);
+        status.setTextColor(contrast(colors[PANEL]));
         if (blocked) status.setText("Not available in this field");
         else if (missing) status.setText("Microphone is off");
         else if (listening) status.setText("Listening · tap to stop");
         else if (busy) status.setText("Transcribing…");
-        else status.setText("Ready · tap or hold Speak");
+        else status.setText("Ready · tap or hold the mic");
     }
 
     @Override
     public void onStartInput(EditorInfo info, boolean restart) {
         super.onStartInput(info, restart);
+        raw = "";
+        if (shift) { shift = locked = false; refreshLabels(); }
         cancel();
         cursor = info.initialSelStart;
         selected = info.initialSelStart != info.initialSelEnd;
@@ -473,6 +668,7 @@ public final class VoiceKeyboard extends InputMethodService {
     @Override
     public void onStartInputView(EditorInfo info, boolean restart) {
         super.onStartInputView(info, restart);
+        if (root != null) root.requestApplyInsets();
         if (prefs == null) prefs = getSharedPreferences("murmur", MODE_PRIVATE);
         bengali = prefs.getBoolean("bn", true);
         ready();
@@ -483,6 +679,7 @@ public final class VoiceKeyboard extends InputMethodService {
         int candidatesStart, int candidatesEnd) {
         super.onUpdateSelection(oldSelStart, oldSelEnd, newSelStart, newSelEnd, candidatesStart, candidatesEnd);
         selected = newSelStart != newSelEnd;
+        if (!raw.isEmpty() && (selected || newSelEnd != candidatesEnd)) finishWord();
         if (!selected && expected.contains(newSelStart)) {
             // Some editors coalesce consecutive selection notifications.
             while (expected.removeFirst() != newSelStart) {}
@@ -514,18 +711,21 @@ public final class VoiceKeyboard extends InputMethodService {
 
     @Override
     public void onFinishInputView(boolean finishing) {
+        finishWord();
         cancel();
         super.onFinishInputView(finishing);
     }
 
     @Override
     public void onFinishInput() {
+        finishWord();
         cancel();
         super.onFinishInput();
     }
 
     @Override
     public void onWindowHidden() {
+        finishWord();
         cancel();
         super.onWindowHidden();
     }
@@ -550,6 +750,7 @@ public final class VoiceKeyboard extends InputMethodService {
     }
 
     private void start() {
+        finishWord();
         if (blocked || busy || !isInputViewShown()) return;
         if (missingPermission()) {
             ready();
